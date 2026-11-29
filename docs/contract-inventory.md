@@ -2,7 +2,7 @@
 
 ## Evidence and scope
 
-Source: user-provided TocOnline-Postman-examples.json, collection TOConline Open API, 153 request entries including duplicates, auxiliary resources, and earlier versions. Examples mostly dated 2024. This is evidence of example requests and observed responses, not a verified complete or current provider specification. No source collection, personal values, company identifiers, signed URLs or credentials are committed. No live requests were made. Adapter source has not yet been located in the accessible repositories; reconciliation with its actual wire contract remains mandatory before acceptance.
+Source: user-provided TocOnline-Postman-examples.json, collection TOConline Open API, request entries including duplicates, auxiliary resources, and earlier versions. Examples mostly dated 2024. This is evidence of example requests and observed responses, not a verified complete or current provider specification. No source collection, personal values, company identifiers, signed URLs or credentials are committed. No live requests were made. Adapter source was supplied separately as toconline.integration.7z; inspected src/toconline, src/operations and documentation/11-especificacao-toconline-simulator.md. No private source copied.
 
 ## Priority operations
 
@@ -27,7 +27,7 @@ Source: user-provided TocOnline-Postman-examples.json, collection TOConline Open
 | GET /api/units_of_measure | filter[unit_of_measure]; 200 example | Adapter use |
 | GET /api/currencies/{id} | 200 example | Adapter use |
 
-No token acquisition request identified in the collection. Missing/invalid authorization responses are observed on GET customers, not assumed globally. Legacy sales document creation and retrieval use JSON:API envelopes and 200 responses; status 0 is draft, status 1 is finalized per request descriptions. Do not transplant these responses to v1 without evidence. The collection demonstrates external_reference on sales documents, not a proven uniqueness constraint, idempotency guarantee or receipt search capability.
+No token acquisition request identified in the collection; adapter source confirms OAuth below. Missing/invalid authorization responses are observed on GET customers, not assumed globally. Legacy sales document creation and retrieval use JSON:API envelopes and 200 responses; status 0 is draft, status 1 is finalized per request descriptions. Do not transplant these responses to v1 without evidence. The collection demonstrates external_reference on sales documents, not a proven uniqueness constraint, idempotency guarantee or receipt search capability.
 
 ## Transport compatibility
 
@@ -39,4 +39,34 @@ Purchases, supplier administration, bank accounts, email delivery, AT communicat
 
 ## Acceptance gate
 
-Locate TocOnlineIntegration provider adapter and tests; enumerate each actual HTTP operation, request headers, auth, queries, body, consumed response fields and errors. Match against the collection and current provider documentation where accessible. Mark discrepancies and unverified assumptions explicitly. Then author a sanitized OpenAPI contract, validate it with the supported engine release and keep unsupported behavior out of runtime until implemented. The current synthetic smoke route remains unchanged.
+Adapter located; complete field-level schema and test-double reconciliation before acceptance. Match against the collection and current provider documentation where accessible. Mark discrepancies and unverified assumptions explicitly. Then author a sanitized OpenAPI contract, validate it with the supported engine release and keep unsupported behavior out of runtime until implemented. The current synthetic smoke route remains unchanged.
+
+## Adapter reconciliation (source snapshot supplied 2026-11-29)
+
+| Method | Path | Consumer behavior |
+| --- | --- | --- |
+| GET | /auth (relative to oauthUrl) | client_id, redirect_uri, response_type=code, scope=commercial; 302 Location, code not followed; optional HTML login scenario |
+| POST | /token (relative to oauthUrl) | Basic auth, application/x-www-form-urlencoded, authorization_code or refresh_token, scope=commercial; JSON tokens |
+| GET | /api/countries | filter[iso_alpha_2], status probe |
+| GET | /api/tax_exemption_reasons | filter[code] |
+| GET | /api/tax_exemption_reasons/{id} | exemption lookup |
+| GET, POST | /api/customers | NIF filter, JSON:API object creation |
+| GET, PATCH | /api/customers/{id} | read/update, main_address relationship |
+| GET | /api/addresses/{id} | read |
+| POST, PATCH | /api/addresses | create/update, body data.id for PATCH |
+| GET, POST, PATCH | /api/products and /api/services | item_code filter; both create using data object, PATCH body data.id |
+| GET | /api/products/{id}, /api/services/{id} | read and exemption relationship |
+| GET, POST | /api/v1/commercial_sales_documents | document_no, external_reference, customer_tax_registration_number; flat creation body with lines and finalize |
+| GET | /api/v1/commercial_sales_documents/{id} | read, optionally inline lines |
+| GET | /api/commercial_sales_documents/{id}/lines | direct lines; fallback below |
+| GET | /api/commercial_sales_document_lines | filter[document_id] |
+| GET, POST | /api/v1/commercial_sales_receipts | customer_id, document_no, flat receipt with receivable lines |
+| GET | /api/v1/commercial_sales_receipts/{id} | read; resolve customer NIF from customer resource |
+| GET | /api/url_for_print/{id} | filter[type]=Document or Receipt, filter[copies]=1; returns URL |
+| GET | simulated download path | PDF binary, no Authorization; never use actual provider URL |
+
+Source references: src/toconline/oauthClient.ts, apiClient.ts, search.ts, temporalFilter.ts; src/operations/customers.ts, catalog.ts, invoices.ts, receipts.ts, printing.ts; documentation/11-especificacao-toconline-simulator.md.
+
+Transport: commercial requests use application/vnd.api+json, Accept application/json, Bearer token. OAuth uses Basic plus form encoding. Must support 401 WWW-Authenticate: Bearer to distinguish safe write retry from unknown outcome. Test both with and without challenge. Pagination page[number], page[size]; optional links.next; scalar bracketed filters. Temporal filter expression variants and degradation exist in current code (temporalFilter.ts); older simulator document's no-date-filter assumption is insufficient. Receipt search by NIF resolves customers first; do not invent receipt external_reference. Service creation data object in adapter conflicts with Postman array example; treat as explicit configurable compatibility variant, not proven provider behavior. PDF was previously deferred but actual consumer has printing capability; include in scope, synthetic PDF only. No provider calls, real fiscal issuance or source archive publication.
+
+Platform gaps: vendor JSON media types and form encoding confirmed needed; HTML and binary output, redirects/header fidelity, bracketed query handling and sensitive header/token redaction need verification against engine. Keep general capabilities in Virtual API; Arena implements provider behavior. Use Virtual Hosts for independent state; company routing and credentials within host require explicit design. Do not rely on custom headers from the production adapter without configuring a test-side routing mechanism.
