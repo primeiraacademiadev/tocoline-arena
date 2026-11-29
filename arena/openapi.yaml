@@ -1,0 +1,31 @@
+openapi: 3.0.3
+info:
+  title: TOConline Arena foundation
+  version: 0.1.0
+  description: Synthetic foundation route, not a TOConline provider contract.
+paths:
+  /__arena/smoke:
+    post:
+      operationId: smoke
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [marker]
+              properties:
+                marker:
+                  type: string
+              additionalProperties: false
+      responses:
+        '201':
+          description: Synthetic marker stored
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [marker]
+                properties:
+                  marker:
+                    type: string
