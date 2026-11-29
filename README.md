@@ -9,7 +9,7 @@ MVP 0 is a foundation smoke test only. The /__arena/smoke route is explicitly sy
 Requires Node 24 and Docker. No Virtual API source checkout.
 
 ```sh
-npm install --ignore-scripts
+npm ci --ignore-scripts
 npm run build
 docker build -t tocoline-arena:local .
 docker run --rm -d --name tocoline-arena -p 127.0.0.1:3000:3000 -p 127.0.0.1:8080:8080 tocoline-arena:local
