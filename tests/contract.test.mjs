@@ -12,7 +12,7 @@ const expected={
  '/api/v1/commercial_sales_documents':['get','post'], '/api/v1/commercial_sales_documents/{id}':['get'],
  '/api/commercial_sales_documents/{id}/lines':['get'], '/api/commercial_sales_document_lines':['get'],
  '/api/v1/commercial_sales_receipts':['get','post'], '/api/v1/commercial_sales_receipts/{id}':['get'],
- '/api/url_for_print/{id}':['get'], '/synthetic-print/{id}':['get']
+ '/api/url_for_print/{id}':['get'], '/public-file/{token}':['get']
 };
 test('consumer route inventory and unique operation IDs',()=>{
  const ids=new Set();
@@ -32,6 +32,17 @@ test('required transport variants represented',()=>{
  assert.ok(spec.paths['/oauth/token'].post.requestBody.content['application/x-www-form-urlencoded']);
  assert.ok(spec.paths['/oauth/auth'].get.responses['302'].headers.Location);
  assert.ok(spec.paths['/api/v1/commercial_sales_documents'].post.requestBody.content['application/vnd.api+json']);
- assert.ok(spec.paths['/synthetic-print/{id}'].get.responses['200'].content['application/pdf']);
+ assert.ok(spec.paths['/public-file/{token}'].get.responses['200'].content['application/pdf']);
  assert.ok(spec.paths['/api/customers'].post.responses['401'].headers['WWW-Authenticate']);
+});
+
+test('consumer fiscal request contract and nullable response fields',()=>{
+ const schemas=spec.components.schemas;
+ for(const [resource,fields] of [['InvoiceCreate',['document_type','date','lines']],['ReceiptCreate',['date','customer_id','payment_mechanism','lines']]]) {
+  for(const field of fields)assert.ok(schemas[resource].required.includes(field));
+  assert.equal(schemas[resource].properties.lines.minItems,1);
+ }
+ assert.ok(schemas.InvoiceCreate.properties.lines.items.properties.tax_country_region);
+ assert.ok(schemas.InvoiceAttributes.properties.parent_documents_ids.nullable);
+ assert.ok(spec.paths['/api/v1/commercial_sales_documents'].post.responses['422']);
 });
