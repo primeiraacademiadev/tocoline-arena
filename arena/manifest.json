@@ -1,0 +1,9 @@
+{
+  "name": "TOConline Arena",
+  "version": "0.1.0",
+  "openapi": "openapi.yaml",
+  "database": "database",
+  "bindings": {
+    "smoke": "functions/smoke.mjs"
+  }
+}

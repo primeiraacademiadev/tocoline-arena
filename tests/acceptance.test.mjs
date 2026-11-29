@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {VirtualApiClient} from '@virtual-api/client-sdk';
+
+const sdk=new VirtualApiClient(process.env.MANAGEMENT_URL??'http://127.0.0.1:3000');
+const api=process.env.SIMULATION_URL??'http://127.0.0.1:8080';
+test('published image and SDKs: independent Arena, parallel isolated state, injected fault and cleanup',{timeout:30000},async()=>{
+ assert.equal((await sdk.health()).status,'ok');
+ const project=await sdk.project();
+ assert.equal(project.manifest.name,'TOConline Arena');
+ assert.equal(project.manifest.version,'0.1.0');
+ const before=(await sdk.hosts()).map(h=>h.id).sort();
+ async function scenario(marker){
+  const host=await sdk.createHost({name:marker,ttlSeconds:60});
+  const clientId=randomUUID(),testUuid=randomUUID();
+  try{
+   await sdk.associate(host.id,clientId);
+   const call=()=>fetch(api+'/__arena/smoke',{method:'POST',headers:{'content-type':'application/json','virtual-client':clientId,'test-uuid':testUuid},body:JSON.stringify({marker}),signal:AbortSignal.timeout(10000)});
+   await sdk.addHook({virtualHost:host.id,phase:'BEFORE',operationId:'smoke',remainingMatches:1,action:{type:'ERROR',status:503}});
+   assert.equal((await call()).status,503);
+   const response=await call();assert.equal(response.status,201);assert.deepEqual(await response.json(),{marker});
+   assert.deepEqual(await sdk.find(host.id,'markers'),[{marker}]);
+   const stats=await sdk.statistics({virtualHost:host.id,testUuid});assert.equal(stats.requests,2);assert.equal(stats.statuses['503'],1);
+   assert.equal((await sdk.transactions({virtualHost:host.id,testUuid})).entries.length,2);
+  }finally{await sdk.removeHost(host.id)}
+ }
+ const results=await Promise.allSettled([scenario('synthetic-a'),scenario('synthetic-b')]);
+ assert.deepEqual((await sdk.hosts()).map(h=>h.id).sort(),before);
+ for(const result of results)if(result.status==='rejected')throw result.reason;
+ assert.deepEqual(await sdk.find('default','markers'),[]);
+});
