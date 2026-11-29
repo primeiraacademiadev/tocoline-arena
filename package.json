@@ -11,8 +11,8 @@
     "test": "node --test tests/*.test.mjs"
   },
   "devDependencies": {
-    "@virtual-api/arena-sdk": "0.1.0",
-    "@virtual-api/client-sdk": "0.1.0",
+    "@virtual-api/arena-sdk": "0.1.1",
+    "@virtual-api/client-sdk": "0.1.1",
     "typescript": "5.9.3"
   }
 }
