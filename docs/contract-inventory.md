@@ -1,4 +1,6 @@
-# TOConline contract inventory — draft
+# TOConline contract inventory — evidence and history
+
+**Current status (0.1.0):** V1 and synthetic V2 schema regression passed; all 30 operations are bound and independently tested on Virtual API 0.1.1. Actual consumer execution remains #5. V3 is not a gate. Sections describing earlier gaps are historical, not current capabilities. See [API reference](api-reference.md).
 
 ## Evidence and scope
 
@@ -29,15 +31,15 @@ Source: user-provided TocOnline-Postman-examples.json, collection TOConline Open
 
 No token acquisition request identified in the collection; adapter source confirms OAuth below. Missing/invalid authorization responses are observed on GET customers, not assumed globally. Legacy sales document creation and retrieval use JSON:API envelopes and 200 responses; status 0 is draft, status 1 is finalized per request descriptions. Do not transplant these responses to v1 without evidence. The collection demonstrates external_reference on sales documents, not a proven uniqueness constraint, idempotency guarantee or receipt search capability.
 
-## Transport compatibility
+## Historical transport compatibility (0.1.0 engine)
 
 Virtual API v0.1.0 only accepts application/json in OpenAPI content and request validation. The collection explicitly uses application/vnd.api+json for v1 sales documents and receipts, with Accept application/json; numerous observed responses use application/vnd.api+json, optionally with charset. A vendor JSON media-type capability is required to preserve the wire contract. Authentication transport may need application/x-www-form-urlencoded; confirm from adapter before implementing. Scalar bracketed query keys are distinct from array/object query serialization: confirm actual adapter encoding and validate against the engine. Do not change production adapter headers to make a simulator pass.
 
-## Deferred
+## Original deferred scope (historical)
 
-Purchases, supplier administration, bank accounts, email delivery, AT communication, signed print URLs, unrelated auxiliary resources and legacy mutations are not in the initial consumer-driven scope unless adapter inspection establishes a dependency. PDF content is not simulated. No fiscal certification or real issuance.
+Purchases, supplier administration, bank accounts, email delivery, AT communication, signed print URLs, unrelated auxiliary resources and legacy mutations are not in the initial consumer-driven scope unless adapter inspection establishes a dependency. PDF content was initially deferred; synthetic PDF is now implemented. No fiscal certification or real issuance.
 
-## Acceptance gate
+## Original acceptance gate (historical)
 
 Adapter located; complete field-level schema and test-double reconciliation before acceptance. Match against the collection and current provider documentation where accessible. Mark discrepancies and unverified assumptions explicitly. Then author a sanitized OpenAPI contract, validate it with the supported engine release and keep unsupported behavior out of runtime until implemented. The current synthetic smoke route remains unchanged.
 
@@ -73,12 +75,12 @@ Platform gaps: vendor JSON media types and form encoding confirmed needed; HTML 
 
 ## Acceptance decision (2026-11-29)
 
-V1: structural and OpenAPI specification validation. V2: consumer wire-contract coverage, source/test reconciliation and synthetic regression cases. V3: fidelity validated progressively during legitimate production use; discrepancies are Arena bugs, with sanitized regression tests. V3 is not a gate for MVP 1. Never issue real documents solely to test the simulator. New provider capabilities are enhancements; generic engine gaps belong to Virtual API. The draft contract is in contracts/toconline.openapi.json (30 operations, 21 paths); operation-level evidence is A (observed example), B (inferred/partial), C (simulation convention). These labels do not certify every field or error status. Common errors and tolerant schemas are provisional. Engine execution is deferred until generic transport support is released. Full OpenAPI validation and field-level V2 checks are still required before closing #2.
+V1: structural and OpenAPI specification validation. V2: consumer wire-contract coverage, source/test reconciliation and synthetic regression cases. V3: fidelity validated progressively during legitimate production use; discrepancies are Arena bugs, with sanitized regression tests. V3 is not a gate for MVP 1. Never issue real documents solely to test the simulator. New provider capabilities are enhancements; generic engine gaps belong to Virtual API. The draft contract is in contracts/toconline.openapi.json (30 operations, 21 paths); operation-level evidence is A (observed example), B (inferred/partial), C (simulation convention). These labels do not certify every field or error status. Common errors and tolerant schemas are provisional. Engine execution and representative field-level schema regression were subsequently validated in PR #8; #2 is closed. This does not establish full provider fidelity.
 
 ## V2 follow-up: adapter resource readers and runtime 0.1.1
 
-Reopened the supplied adapter snapshot. customers.ts, catalog.ts, invoices.ts, receipts.ts, printing.ts and resources.ts establish that writes use JSON:API data objects for master data, body data.id for address/product/service patches, flat document/receipt creation, and that the resource reader accepts singleton objects, arrays, and data envelopes regardless of endpoint. The contract now describes these read variants for all resource families, pagination links, included resources, and print URL ports as strings or numbers. The source is evidence for consumer tolerance, not for actual provider responses. V1 and runtime startup passed in CI; field-level regression fixture validation remains required. No provider credentials or actual documents used.
+Reopened the supplied adapter snapshot. customers.ts, catalog.ts, invoices.ts, receipts.ts, printing.ts and resources.ts establish that writes use JSON:API data objects for master data, body data.id for address/product/service patches, flat document/receipt creation, and that the resource reader accepts singleton objects, arrays, and data envelopes regardless of endpoint. The contract now describes these read variants for all resource families, pagination links, included resources, and print URL ports as strings or numbers. The source is evidence for consumer tolerance, not for actual provider responses. V1, runtime startup and representative field-level fixture validation passed in PR #8. No provider credentials or actual documents used.
 
 ### Payload regression gate
 
-Synthetic fixtures in tests/payloads.test.py are derived from the inspected adapter builders (customers.ts, catalog.ts, invoices.ts, receipts.ts, printing.ts, oauthClient.ts) and resources.ts readers. They check OpenAPI request/response schemas, not live provider behavior or the consumer executable. V2 integration execution remains in MVP 4 (#5). No real data is included. CI must pass before MVP 1 acceptance.
+Synthetic fixtures in tests/payloads.test.py are derived from the inspected adapter builders (customers.ts, catalog.ts, invoices.ts, receipts.ts, printing.ts, oauthClient.ts) and resources.ts readers. They check OpenAPI request/response schemas, not live provider behavior or the consumer executable. V2 integration execution remains in MVP 4 (#5). No real data is included. CI passed before MVP 1 acceptance.
