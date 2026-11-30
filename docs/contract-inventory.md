@@ -78,3 +78,7 @@ V1: structural and OpenAPI specification validation. V2: consumer wire-contract 
 ## V2 follow-up: adapter resource readers and runtime 0.1.1
 
 Reopened the supplied adapter snapshot. customers.ts, catalog.ts, invoices.ts, receipts.ts, printing.ts and resources.ts establish that writes use JSON:API data objects for master data, body data.id for address/product/service patches, flat document/receipt creation, and that the resource reader accepts singleton objects, arrays, and data envelopes regardless of endpoint. The contract now describes these read variants for all resource families, pagination links, included resources, and print URL ports as strings or numbers. The source is evidence for consumer tolerance, not for actual provider responses. V1 and runtime startup passed in CI; field-level regression fixture validation remains required. No provider credentials or actual documents used.
+
+### Payload regression gate
+
+Synthetic fixtures in tests/payloads.test.py are derived from the inspected adapter builders (customers.ts, catalog.ts, invoices.ts, receipts.ts, printing.ts, oauthClient.ts) and resources.ts readers. They check OpenAPI request/response schemas, not live provider behavior or the consumer executable. V2 integration execution remains in MVP 4 (#5). No real data is included. CI must pass before MVP 1 acceptance.

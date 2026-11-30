@@ -14,6 +14,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install openapi-spec-validator==0.7.2
       - run: openapi-spec-validator contracts/toconline.openapi.json
+      - run: python tests/payloads.test.py
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
