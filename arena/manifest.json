@@ -4,6 +4,26 @@
   "openapi": "openapi.yaml",
   "database": "database",
   "bindings": {
-    "smoke": "functions/smoke.mjs"
+    "smoke": "functions/smoke.mjs",
+    "authorize": "functions/oauth.mjs",
+    "token": "functions/oauth.mjs",
+    "listCustomer": "functions/master.mjs",
+    "createCustomer": "functions/master.mjs",
+    "getCustomer": "functions/master.mjs",
+    "updateCustomer": "functions/master.mjs",
+    "listProduct": "functions/master.mjs",
+    "createProduct": "functions/master.mjs",
+    "updateProduct": "functions/master.mjs",
+    "getProduct": "functions/master.mjs",
+    "listService": "functions/master.mjs",
+    "createService": "functions/master.mjs",
+    "updateService": "functions/master.mjs",
+    "getService": "functions/master.mjs",
+    "listCountry": "functions/master.mjs",
+    "listTaxExemption": "functions/master.mjs",
+    "getTaxExemption": "functions/master.mjs",
+    "createAddress": "functions/master.mjs",
+    "updateAddress": "functions/master.mjs",
+    "getAddress": "functions/master.mjs"
   }
 }

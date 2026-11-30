@@ -1,0 +1,14 @@
+[
+  {
+    "id": "company-a",
+    "client_id": "synthetic-a",
+    "client_secret": "synthetic-secret-a",
+    "redirect_uri": "http://example.invalid/callback"
+  },
+  {
+    "id": "company-b",
+    "client_id": "synthetic-b",
+    "client_secret": "synthetic-secret-b",
+    "redirect_uri": "http://example.invalid/callback"
+  }
+]
