@@ -46,3 +46,8 @@ test('consumer fiscal request contract and nullable response fields',()=>{
  assert.ok(schemas.InvoiceAttributes.properties.parent_documents_ids.nullable);
  assert.ok(spec.paths['/api/v1/commercial_sales_documents'].post.responses['422']);
 });
+
+test('runtime contract matches provider contract apart from synthetic smoke route',()=>{
+ const runtime=JSON.parse(readFileSync(new URL('../arena/openapi.yaml',import.meta.url),'utf8'));
+ assert.ok(runtime.paths['/__arena/smoke']);delete runtime.paths['/__arena/smoke'];assert.deepEqual(runtime,spec);
+});

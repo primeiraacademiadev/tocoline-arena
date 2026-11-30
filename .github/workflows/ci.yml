@@ -14,6 +14,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install openapi-spec-validator==0.7.2
       - run: openapi-spec-validator contracts/toconline.openapi.json
+      - run: python tests/payloads.test.py
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -28,12 +29,16 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Registry SHA512 integrity metadata
+        run: |
+          npm view @virtual-api/arena-sdk@0.1.1 dist.integrity
+          npm view @virtual-api/client-sdk@0.1.1 dist.integrity
       - run: npm ls --depth=0
       - run: npm run build
       - name: Anonymous pull of published engine
         run: |
           export DOCKER_CONFIG=$(mktemp -d)
-          docker pull ghcr.io/primeiraacademiadev/virtual-api:0.1.0@sha256:90e59b9cd26ffa949cfc97b718f2cd03afe00a4c596f0acb4703dda3eccf7945
+          docker pull ghcr.io/primeiraacademiadev/virtual-api:0.1.1@sha256:7c762b9711b37f8cb01f84e645b704d4d774cc4b4af87127fb22b30383e6ac75
       - run: docker build -t tocoline-arena:ci .
       - name: Independent Arena acceptance
         run: |

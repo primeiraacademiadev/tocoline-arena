@@ -1,8 +1,8 @@
 # TOConline Arena
 
-Independent synthetic simulator for testing TocOnlineIntegration, powered by Virtual API 0.1.0. Not affiliated with TOConline. No real fiscal issuance, credentials or personal data.
+Independent synthetic simulator for testing TocOnlineIntegration, powered by Virtual API 0.1.1. Not affiliated with TOConline. No real fiscal issuance, credentials or personal data.
 
-MVP 0 is a foundation smoke test only. The /__arena/smoke route is explicitly synthetic, not a provider endpoint. Provider contract discovery is issue #2.
+MVP 1 loads the consumer contract in the published engine. Provider routes without handlers are contract-only defaults, not functional provider simulations. The /__arena/smoke route is explicitly synthetic, not a provider endpoint. Provider contract discovery is issue #2.
 
 ## Build and test
 

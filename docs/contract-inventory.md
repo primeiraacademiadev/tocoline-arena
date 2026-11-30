@@ -74,3 +74,11 @@ Platform gaps: vendor JSON media types and form encoding confirmed needed; HTML 
 ## Acceptance decision (2026-11-29)
 
 V1: structural and OpenAPI specification validation. V2: consumer wire-contract coverage, source/test reconciliation and synthetic regression cases. V3: fidelity validated progressively during legitimate production use; discrepancies are Arena bugs, with sanitized regression tests. V3 is not a gate for MVP 1. Never issue real documents solely to test the simulator. New provider capabilities are enhancements; generic engine gaps belong to Virtual API. The draft contract is in contracts/toconline.openapi.json (30 operations, 21 paths); operation-level evidence is A (observed example), B (inferred/partial), C (simulation convention). These labels do not certify every field or error status. Common errors and tolerant schemas are provisional. Engine execution is deferred until generic transport support is released. Full OpenAPI validation and field-level V2 checks are still required before closing #2.
+
+## V2 follow-up: adapter resource readers and runtime 0.1.1
+
+Reopened the supplied adapter snapshot. customers.ts, catalog.ts, invoices.ts, receipts.ts, printing.ts and resources.ts establish that writes use JSON:API data objects for master data, body data.id for address/product/service patches, flat document/receipt creation, and that the resource reader accepts singleton objects, arrays, and data envelopes regardless of endpoint. The contract now describes these read variants for all resource families, pagination links, included resources, and print URL ports as strings or numbers. The source is evidence for consumer tolerance, not for actual provider responses. V1 and runtime startup passed in CI; field-level regression fixture validation remains required. No provider credentials or actual documents used.
+
+### Payload regression gate
+
+Synthetic fixtures in tests/payloads.test.py are derived from the inspected adapter builders (customers.ts, catalog.ts, invoices.ts, receipts.ts, printing.ts, oauthClient.ts) and resources.ts readers. They check OpenAPI request/response schemas, not live provider behavior or the consumer executable. V2 integration execution remains in MVP 4 (#5). No real data is included. CI must pass before MVP 1 acceptance.
