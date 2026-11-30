@@ -2,7 +2,7 @@
 
 Independent synthetic simulator for testing TocOnlineIntegration, powered by Virtual API 0.1.1. Not affiliated with TOConline. No real fiscal issuance, credentials or personal data.
 
-MVP 1 loads the consumer contract in the published engine. Provider routes without handlers are contract-only defaults, not functional provider simulations. The /__arena/smoke route is explicitly synthetic, not a provider endpoint. Provider contract discovery is issue #2.
+All 30 provider contract operations have synthetic handlers. MVP 4 validates the actual consumer against the published image. The /__arena/smoke route is explicitly synthetic, not a provider endpoint. Provider contract discovery is issue #2.
 
 ## Build and test
 
@@ -18,3 +18,7 @@ docker stop tocoline-arena
 ```
 
 The engine image is pinned by digest. Arena SDK is a compile-time dependency, Client SDK is used by acceptance tests. The derived image contains only the compiled Arena and synthetic contract/fixtures.
+
+## Release and integration
+
+Push an immutable version tag matching package.json and arena/manifest.json after merge (initial tag v0.1.0). The release workflow tests the exact image before publishing to GHCR. See docs/mvp-4.md for the integration gate. No real provider credentials or production endpoints are required.
