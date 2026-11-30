@@ -22,3 +22,5 @@ No npm packages or source checkout are necessary for this example. It creates a 
 For reusable automated tests, create an isolated Virtual Host with the [Client SDK](https://github.com/primeiraacademiadev/virtual-api/blob/main/docs/sdk.md) and associate a client. See [deployment](deployment.md) for the unchanged-consumer routing approach.
 
 The default callback, credentials and print origin are configurable. See [configuration](configuration.md).
+
+CI executes the linked example against the built Arena image after the isolated acceptance suites.
