@@ -15,8 +15,19 @@ for(const file of walk(root)){
   const boundary=/^\s{0,3}(\x60{3,}|~{3,})/.exec(line);
   if(boundary){const marker=boundary[1];if(!fence)fence=marker;else if(marker[0]===fence[0]&&marker.length>=fence.length)fence=null;continue;}
   if(fence)continue;
-  for(const match of line.matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)){
-   const target=match[1];
+  // Scan delimiters once; do not backtrack over unmatched opening brackets.
+  let labelOpen=false;
+  for(let i=0;i<line.length;i++){
+   if(line[i]==='['){labelOpen=true;continue;}
+   if(line[i]!==']'||!labelOpen)continue;
+   labelOpen=false;
+   if(line[i+1]!=='(')continue;
+   const start=i+2;
+   let end=start;
+   while(end<line.length&&line[end]!==')'&&!/\s/.test(line[end]))end++;
+   if(end===start||line[end]!==')')continue;
+   const target=line.slice(start,end);
+   i=end;
    if(target.startsWith('#')||/^[a-z][a-z0-9+.-]*:/i.test(target)||target.startsWith('//'))continue;
    try{
     const decoded=decodeURIComponent(target.split(/[?#]/,1)[0]);if(!decoded)continue;

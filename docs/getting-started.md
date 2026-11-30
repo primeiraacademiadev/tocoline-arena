@@ -17,7 +17,7 @@ Save [the standalone example](../examples/fiscal-cycle.mjs) locally, then execut
 node fiscal-cycle.mjs
 ```
 
-No npm packages or source checkout are necessary for this example. It creates a synthetic customer, emits a finalized invoice of EUR 24.60, settles it in two receipts, searches the invoice by external reference and retrieves a PDF. It also validates token rotation. It writes to the Default Host and uses a random synthetic identifier; use a disposable local instance, not a shared UAT instance.
+No npm packages or source checkout are necessary for this example. It reads the synthetic callback from the local management listener (port 3000) and never follows the redirect. The example is restricted to the local loopback simulation listener on port 8080. It creates a synthetic customer, emits a finalized invoice of EUR 24.60, settles it in two receipts, searches the invoice by external reference and retrieves a PDF. It also validates token rotation. It writes to the Default Host and uses a random synthetic identifier; use a disposable local instance, not a shared UAT instance.
 
 For reusable automated tests, create an isolated Virtual Host with the [Client SDK](https://github.com/primeiraacademiadev/virtual-api/blob/main/docs/sdk.md) and associate a client. See [deployment](deployment.md) for the unchanged-consumer routing approach.
 

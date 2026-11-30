@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict';
 import {randomInt,randomUUID} from 'node:crypto';
 
-const api=process.env.SIMULATION_URL??'http://127.0.0.1:8080';
+const api='http://127.0.0.1:8080';
+// This standalone example deliberately targets only a disposable local Arena.
 const clientId='synthetic-a', secret='synthetic-secret-a';
 const call=(path,opts={})=>fetch(new URL(path,api),{...opts,redirect:'manual',signal:AbortSignal.timeout(10000)});
-const query=new URLSearchParams({client_id:clientId,redirect_uri:'http://example.invalid/callback',response_type:'code',scope:'commercial'});
+const fixture=await fetch('http://127.0.0.1:3000/virtual-hosts/default/database/accounts/one?filter='+encodeURIComponent(JSON.stringify({client_id:clientId})),{signal:AbortSignal.timeout(10000)});
+assert.equal(fixture.status,200);
+const account=await fixture.json();
+assert.ok(account?.redirect_uri);
+const query=new URLSearchParams({client_id:clientId,redirect_uri:account.redirect_uri,response_type:'code',scope:'commercial'});
 const auth=await call('/oauth/auth?'+query);
 assert.equal(auth.status,302);
 const code=new URL(auth.headers.get('location')).searchParams.get('code');
