@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "TOConline Arena consumer contract",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Partial provider contract, not official specification. A=observed examples; B=consumer inference; C=simulation convention. V3 discrepancies are bugs. Request schemas for invoice and receipt creation model the consumer subset. Response readers are intentionally tolerant; simulation behavior and uncertain provider semantics are not certified."
   },
   "servers": [
@@ -2977,7 +2977,7 @@
         "operationId": "listInvoice",
         "summary": "listInvoice",
         "x-evidence": "B",
-        "description": "Temporal expression support is optional in provider; fallback scenarios required.",
+        "description": "Restricted temporal expressions including optional ::date casts; unsupported expressions return 400. Provider fidelity remains provisional.",
         "parameters": [
           {
             "name": "page[number]",
@@ -3451,7 +3451,7 @@
         "operationId": "listReceipt",
         "summary": "listReceipt",
         "x-evidence": "B",
-        "description": "Temporal expression support is optional in provider; fallback scenarios required.",
+        "description": "Restricted temporal expressions including optional ::date casts; unsupported expressions return 400. Provider fidelity remains provisional.",
         "parameters": [
           {
             "name": "page[number]",
@@ -7811,7 +7811,9 @@
             "enum": [
               0,
               1
-            ]
+            ],
+            "description": "Simulation convention: omitted or 1 finalizes; explicit 0 creates a draft.",
+            "default": 1
           },
           "customer_id": {
             "oneOf": [
