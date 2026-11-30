@@ -6,6 +6,6 @@ Simulation conventions: invoice numbers use SYN series; finalize=1 produces a fi
 
 Search: exact bracketed scalar filters, pagination and restricted date/created_at/updated_at expressions with AND, comparisons and quoted date values; unsupported expressions return 400 to exercise consumer degradation. No SQL execution. Receipt NIF search uses customer_id, not invented external_reference support.
 
-Printing: account-authorized link, opaque host-local token valid five minutes, unauthenticated binary PDF labelled SYNTHETIC - NOT A FISCAL DOCUMENT. URL uses simulation Host with HTTP; the test harness must route download requests to the same Virtual Host. No real signed URL, no document-specific layout, no HTTPS proxy discovery. Consumer integration and routing remain MVP 4.
+Printing: account-authorized link, opaque host-local token valid five minutes, unauthenticated binary PDF labelled SYNTHETIC - NOT A FISCAL DOCUMENT. URL uses the trusted host-local print_config origin (default loopback HTTP for local testing; non-loopback origins must use HTTPS). It never trusts the request Host header. The test harness must configure its accessible origin and route downloads to the same Virtual Host. No real signed URL or document-specific layout. Consumer integration and routing remain MVP 4.
 
 Provider fidelity remains V3, based on legitimate production observations. These conventions are not claims about provider behavior.

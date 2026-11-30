@@ -24,8 +24,8 @@ function search(ctx:HandlerContext,rows:JsonObject[]):HandlerResponse{
  }
  const filter=ctx.request.query.filter;
  if(filter!==undefined){
-  if(typeof filter!=='string')return err(400,'INVALID_FILTER');
-  const clauses=filter.split(/\s+AND\s+/i);
+  if(typeof filter!=='string'||filter.length>2048)return err(400,'INVALID_FILTER');
+  const clauses=filter.trim().split(/\s/).filter(Boolean).join(' ').split(/ AND /i);
   if(clauses.length>4)return err(400,'INVALID_FILTER');
   for(const clause of clauses){
    const match=/^\s*(?:(?:documents|receipts)\.)?(date|created_at|updated_at)\s*(>=|<=|>|<|=)\s*'([^']+)'\s*$/.exec(clause);
@@ -122,10 +122,14 @@ const fiscal:Handler=(ctx):HandlerResponse=>{
   if(type!=='Document'&&type!=='Receipt')return err(400,'INVALID_PRINT_TYPE');
   const row=(type==='Receipt'?receipts:invoices).findOne({...scope,id});
   if(!row)return err(404,'JA015');
+  // Trusted synthetic configuration, never the caller-controlled Host header.
+  const config=db.collection('print_config').findOne({id:'default'});
+  let origin:URL;
+  try{origin=new URL(str(config?.origin))}catch{return err(400,'INVALID_PRINT_ORIGIN')}
+  const loopback=['127.0.0.1','localhost','[::1]'].includes(origin.hostname);
+  if((origin.protocol!=='https:'&&!(loopback&&origin.protocol==='http:'))||origin.username||origin.password||origin.pathname!=='/'||origin.search||origin.hash)return err(400,'INVALID_PRINT_ORIGIN');
   const token=crypto.randomUUID();tickets.insert({token,account,expires_at:Date.now()+300000});
-  // The request Host is the simulation endpoint, not a real provider URL.
-  const host=req.headers.host;if(typeof host!=='string'||!/^[a-zA-Z0-9.\-]+(?::\d+)?$/.test(host))return err(400,'INVALID_HOST');
-  return {status:200,body:{data:{id,type:'url_for_print',attributes:{url:'http://'+host+'/public-file/'+token}}}};
+  return {status:200,body:{data:{id,type:'url_for_print',attributes:{url:new URL('/public-file/'+token,origin).href}}}};
  }
  return err(404,'JA015');
 };

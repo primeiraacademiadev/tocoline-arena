@@ -31,6 +31,8 @@ test('MVP3: fiscal lifecycle, rejected allocations, queries, PDF and isolation',
   const q=new URLSearchParams({'filter[customer_tax_registration_number]':'000000001',filter:"documents.date>'2025-12-31' AND documents.date<'2026-01-02'",'page[size]':'1'});
   const page=await ok(invoices+'?'+q);assert.equal(page.data.length,1);assert.ok(page.links.next);assert.equal((await ok(page.links.next)).data.length,1);
   assert.equal((await req(a,invoices+'?filter=unsupported')).status,400);
+  assert.equal((await req(a,invoices+'?'+new URLSearchParams({filter:' '.repeat(2049)}))).status,400);
+  assert.ok((await ok(invoices+'?'+new URLSearchParams({filter:"documents.date>'2025-12-31'   aNd   documents.date<'2026-01-02'"}))).data.length>0);
   for(const p of ['/api/commercial_sales_documents/'+first.id+'/lines','/api/commercial_sales_document_lines?filter%5Bdocument_id%5D='+first.id])assert.equal((await ok(p)).data[0].document_id,first.id);
   const line=(id,value)=>({receivable_type:'Document',receivable_id:id,received_value:value});
   const receipt=lines=>({date:'2026-01-02',customer_id:c,payment_mechanism:'TR',lines});
