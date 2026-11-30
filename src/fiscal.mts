@@ -1,0 +1,136 @@
+import type {Handler,HandlerContext,HandlerResponse,Json,JsonObject} from '@virtual-api/arena-sdk';
+import {authenticate,unauthorized} from './master.mjs';
+const obj=(v:Json|undefined):JsonObject=>v!==null&&typeof v==='object'&&!Array.isArray(v)?v:{};
+const arr=(v:Json|undefined):JsonObject[]=>Array.isArray(v)?v.map(obj):[];
+const str=(v:Json|undefined)=>typeof v==='string'||typeof v==='number'?String(v):'';
+const cents=(v:number)=>Math.round((v+Number.EPSILON)*100);
+const amount=(v:Json|undefined)=>Number(v);
+const err=(status:number,code:string):HandlerResponse=>({status,body:{errors:[{code,status:String(status)}]}});
+const now=()=>new Date().toISOString();
+const dateOk=(v:Json|undefined)=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+const publicRow=(row:JsonObject):JsonObject=>Object.fromEntries(Object.entries(row).filter(([k])=>k!=='account'&&k!=='remaining_cents'));
+function page(ctx:HandlerContext,rows:JsonObject[]):HandlerResponse{
+ const q=ctx.request.query;
+ const n=Number(q['page[number]']??1),size=Number(q['page[size]']??100);
+ if(!Number.isSafeInteger(n)||n<1||!Number.isSafeInteger(size)||size<1||size>1000)return err(400,'INVALID_PAGE');
+ const next=new URLSearchParams();for(const [k,v] of Object.entries(q))if(typeof v==='string')next.set(k,v);
+ next.set('page[number]',String(n+1));next.set('page[size]',String(size));
+ return {status:200,body:{data:rows.slice((n-1)*size,n*size).map(publicRow),links:{next:n*size<rows.length?ctx.request.path+'?'+next.toString():null}}};
+}
+function search(ctx:HandlerContext,rows:JsonObject[]):HandlerResponse{
+ for(const [k,v] of Object.entries(ctx.request.query)){
+  const m=/^filter\[([^\]]+)\]$/.exec(k);
+  if(m)rows=rows.filter(row=>str(row[m[1]])===v);
+ }
+ const filter=ctx.request.query.filter;
+ if(filter!==undefined){
+  if(typeof filter!=='string'||filter.length>2048)return err(400,'INVALID_FILTER');
+  const clauses=filter.trim().split(/\s/).filter(Boolean).join(' ').split(/ AND /i);
+  if(clauses.length>4)return err(400,'INVALID_FILTER');
+  for(const clause of clauses){
+   const match=/^\s*(?:(?:documents|receipts)\.)?(date|created_at|updated_at)\s*(>=|<=|>|<|=)\s*'([^']+)'\s*$/.exec(clause);
+   if(!match||!Number.isFinite(Date.parse(match[3])))return err(400,'INVALID_FILTER');
+   const [,field,op,value]=match,limit=Date.parse(value);
+   rows=rows.filter(row=>{const t=Date.parse(str(row[field]));switch(op){case '>':return t>limit;case '<':return t<limit;case '>=':return t>=limit;case '<=':return t<=limit;default:return t===limit}});
+  }
+ }
+ return page(ctx,rows);
+}
+function pdf():string{
+ const stream='BT /F1 24 Tf 50 750 Td (SYNTHETIC - NOT A FISCAL DOCUMENT) Tj ET\n';
+ const objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>','<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream'];
+ let out='%PDF-1.4\n';const offsets=[0];objects.forEach((o,i)=>{offsets.push(out.length);out+=(i+1)+' 0 obj\n'+o+'\nendobj\n'});
+ const xref=out.length;out+='xref\n0 '+offsets.length+'\n0000000000 65535 f \n';for(const offset of offsets.slice(1))out+=String(offset).padStart(10,'0')+' 00000 n \n';
+ return btoa(out+'trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+}
+const fiscal:Handler=(ctx):HandlerResponse=>{
+ const {database:db,request:req,operationId:op}=ctx;
+ const tickets=db.collection('print_tickets');
+ if(op==='downloadPdf'){
+  const ticket=tickets.findOne({token:req.params.token});
+  if(!ticket||Number(ticket.expires_at)<=Date.now())return err(404,'PRINT_NOT_FOUND');
+  return {status:200,headers:{'content-type':'application/pdf'},body:pdf()};
+ }
+ const session=authenticate(ctx);if(!session)return unauthorized(ctx);
+ const account=String(session.account),scope={account},invoices=db.collection('invoices'),receipts=db.collection('receipts'),customers=db.collection('customers');
+ const body=obj(req.body),id=req.params.id;
+ if(op==='listInvoice')return search(ctx,invoices.find(scope));
+ if(op==='listReceipt')return search(ctx,receipts.find(scope));
+ if(op==='getInvoice'||op==='getReceipt'){
+  const row=(op==='getInvoice'?invoices:receipts).findOne({...scope,id});return row?{status:200,body:publicRow(row)}:err(404,'JA015');
+ }
+ if(op==='getInvoiceLines'||op==='listInvoiceLines'){
+  const docId=op==='getInvoiceLines'?id:req.query['filter[document_id]'];
+  const docs=invoices.find(scope).filter(r=>docId===undefined||r.id===docId);
+  if(op==='getInvoiceLines'&&!docs.length)return err(404,'JA015');
+  return page(ctx,docs.flatMap(r=>arr(r.lines)));
+ }
+ if(op==='createInvoice'){
+  if(!dateOk(body.date))return err(422,'INVALID_DATE');
+  const customer=body.customer_id!==undefined?customers.findOne({...scope,id:str(body.customer_id)}):customers.find(scope).find(r=>obj(r.attributes).tax_registration_number===body.customer_tax_registration_number);
+  if(body.customer_id!==undefined&&!customer)return err(422,'INVALID_CUSTOMER');
+  const attrs=obj(customer?.attributes);
+  const nif=str(attrs.tax_registration_number??body.customer_tax_registration_number);
+  if(!/^\d{9}$/.test(nif))return err(422,'INVALID_CUSTOMER');
+  const invoiceId=crypto.randomUUID(),lines:JsonObject[]=[];let net=0,tax=0;
+  const rates:Record<string,number>={NOR:23,INT:13,RED:6,ISE:0};
+  for(const line of arr(body.lines)){
+   const qty=amount(line.quantity),price=amount(line.unit_price),rate=amount(line.tax_percentage??rates[str(line.tax_code)]);
+   if(!Number.isFinite(qty)||qty<=0||!Number.isFinite(price)||price<0||!Number.isFinite(rate)||rate<0||rate>100)return err(422,'INVALID_LINE');
+   const gross=cents(qty*price),lineNet=body.vat_included_prices===true?Math.round(gross/(1+rate/100)):gross;
+   const lineTax=body.vat_included_prices===true?gross-lineNet:Math.round(lineNet*rate/100);
+   if(!Number.isSafeInteger(lineNet+lineTax+net+tax))return err(422,'INVALID_AMOUNT');
+   net+=lineNet;tax+=lineTax;lines.push({...line,id:crypto.randomUUID(),document_id:invoiceId,net_amount:lineNet/100,tax_amount:lineTax/100,tax_percentage:rate});
+  }
+  if(!lines.length)return err(422,'INVALID_LINE');
+  const finalized=body.finalize===1,stamp=now(),kind=str(body.document_type);
+  const number=invoices.find(scope).filter(r=>r.document_type===kind&&r.status===1).length+1;
+  const remaining=kind==='FR'?0:net+tax;
+  const row:JsonObject={...body,id:invoiceId,account,customer_id:customer?.id??null,customer_tax_registration_number:nif,customer_business_name:attrs.business_name??body.customer_business_name??null,status:finalized?1:0,document_no:finalized?kind+' SYN/'+number:null,created_at:stamp,updated_at:stamp,net_total:net/100,tax_payable:tax/100,gross_total:(net+tax)/100,pending_total:remaining/100,remaining_cents:remaining,lines};
+  invoices.insert(row);return {status:200,body:publicRow(row)};
+ }
+ if(op==='createReceipt'){
+  if(!dateOk(body.date)||!customers.findOne({...scope,id:str(body.customer_id)}))return err(422,'INVALID_RECEIPT');
+  const allocations=new Map<string,number>();let total=0;
+  for(const line of arr(body.lines)){
+   const key=str(line.receivable_id),value=amount(line.received_value),v=cents(value);
+   if(!Number.isFinite(value)||!Number.isSafeInteger(v)||v<=0||Math.abs(value*100-v)>0.000001)return err(422,'INVALID_AMOUNT');
+   allocations.set(key,(allocations.get(key)??0)+v);total+=v;
+  }
+  if(!allocations.size||!Number.isSafeInteger(total))return err(422,'INVALID_AMOUNT');
+  const updates:{id:string;remaining:number}[]=[];
+  for(const [key,value] of allocations){
+   const invoice=invoices.findOne({...scope,id:key});
+   if(!invoice||invoice.status!==1||invoice.customer_id!==str(body.customer_id)||value>Number(invoice.remaining_cents))return err(422,'INVALID_ALLOCATION');
+   updates.push({id:key,remaining:Number(invoice.remaining_cents)-value});
+  }
+  const stamp=now(),row:JsonObject={...body,id:crypto.randomUUID(),account,document_no:'RC SYN/'+(receipts.count(scope)+1),status:1,created_at:stamp,updated_at:stamp,gross_total:total/100,net_total:total/100,deleted:false,currency_iso_code:'EUR'};
+  // Validate every allocation before mutation. Roll back receipt and invoice changes on storage failure.
+  const originals=updates.map(u=>invoices.findOne({...scope,id:u.id})!);
+  try{
+   receipts.insert(row);
+   for(const u of updates)invoices.update({...scope,id:u.id},{remaining_cents:u.remaining,pending_total:u.remaining/100,updated_at:stamp});
+  }catch(e){
+   receipts.delete({...scope,id:row.id});
+   for(const original of originals)invoices.update({...scope,id:original.id},original);
+   throw e;
+  }
+  return {status:200,body:publicRow(row)};
+ }
+ if(op==='printLink'){
+  const type=req.query['filter[type]'];
+  if(type!=='Document'&&type!=='Receipt')return err(400,'INVALID_PRINT_TYPE');
+  const row=(type==='Receipt'?receipts:invoices).findOne({...scope,id});
+  if(!row)return err(404,'JA015');
+  // Trusted synthetic configuration, never the caller-controlled Host header.
+  const config=db.collection('print_config').findOne({id:'default'});
+  let origin:URL;
+  try{origin=new URL(str(config?.origin))}catch{return err(400,'INVALID_PRINT_ORIGIN')}
+  const loopback=['127.0.0.1','localhost','[::1]'].includes(origin.hostname);
+  if((origin.protocol!=='https:'&&!(loopback&&origin.protocol==='http:'))||origin.username||origin.password||origin.pathname!=='/'||origin.search||origin.hash)return err(400,'INVALID_PRINT_ORIGIN');
+  const token=crypto.randomUUID();tickets.insert({token,account,expires_at:Date.now()+300000});
+  return {status:200,body:{data:{id,type:'url_for_print',attributes:{url:new URL('/public-file/'+token,origin).href}}}};
+ }
+ return err(404,'JA015');
+};
+export default fiscal;

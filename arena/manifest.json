@@ -24,6 +24,16 @@
     "getTaxExemption": "functions/master.mjs",
     "createAddress": "functions/master.mjs",
     "updateAddress": "functions/master.mjs",
-    "getAddress": "functions/master.mjs"
+    "getAddress": "functions/master.mjs",
+    "listInvoice": "functions/fiscal.mjs",
+    "createInvoice": "functions/fiscal.mjs",
+    "getInvoice": "functions/fiscal.mjs",
+    "listReceipt": "functions/fiscal.mjs",
+    "createReceipt": "functions/fiscal.mjs",
+    "getReceipt": "functions/fiscal.mjs",
+    "getInvoiceLines": "functions/fiscal.mjs",
+    "listInvoiceLines": "functions/fiscal.mjs",
+    "printLink": "functions/fiscal.mjs",
+    "downloadPdf": "functions/fiscal.mjs"
   }
 }
