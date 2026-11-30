@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
 import {VirtualApiClient} from '@virtual-api/client-sdk';
 
 const sdk=new VirtualApiClient(process.env.MANAGEMENT_URL??'http://127.0.0.1:3000');
@@ -9,7 +10,8 @@ test('published image and SDKs: independent Arena, parallel isolated state, inje
  assert.equal((await sdk.health()).status,'ok');
  const project=await sdk.project();
  assert.equal(project.manifest.name,'TOConline Arena');
- assert.equal(project.manifest.version,'0.1.0');
+ const pkg=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8'));
+ assert.equal(project.manifest.version,pkg.version);
  const owned=new Set();
  async function scenario(marker){
   const host=await sdk.createHost({name:marker,ttlSeconds:60});
@@ -35,7 +37,7 @@ test('published image and SDKs: independent Arena, parallel isolated state, inje
 test('published engine loads all provider operations plus the independent smoke route',async()=>{
  const response=await fetch((process.env.MANAGEMENT_URL??'http://127.0.0.1:3000')+'/endpoints');
  assert.equal(response.status,200);const endpoints=await response.json();
- const {readFile}=await import('node:fs/promises');const contract=JSON.parse(await readFile(new URL('../contracts/toconline.openapi.json',import.meta.url),'utf8'));
+ const contract=JSON.parse(await readFile(new URL('../contracts/toconline.openapi.json',import.meta.url),'utf8'));
  const expected=Object.values(contract.paths).flatMap(p=>Object.values(p).map(o=>o.operationId));
  assert.equal(endpoints.length,expected.length+1);for(const id of [...expected,'smoke'])assert.ok(endpoints.some(e=>e.id===id),id);
 });
