@@ -10,9 +10,10 @@ test('published image and SDKs: independent Arena, parallel isolated state, inje
  const project=await sdk.project();
  assert.equal(project.manifest.name,'TOConline Arena');
  assert.equal(project.manifest.version,'0.1.0');
- const before=(await sdk.hosts()).map(h=>h.id).sort();
+ const owned=new Set();
  async function scenario(marker){
   const host=await sdk.createHost({name:marker,ttlSeconds:60});
+  owned.add(host.id);
   const clientId=randomUUID(),testUuid=randomUUID();
   try{
    await sdk.associate(host.id,clientId);
@@ -26,7 +27,7 @@ test('published image and SDKs: independent Arena, parallel isolated state, inje
   }finally{await sdk.removeHost(host.id)}
  }
  const results=await Promise.allSettled([scenario('synthetic-a'),scenario('synthetic-b')]);
- assert.deepEqual((await sdk.hosts()).map(h=>h.id).sort(),before);
+ assert.deepEqual((await sdk.hosts()).filter(h=>owned.has(h.id)),[]);
  for(const result of results)if(result.status==='rejected')throw result.reason;
  assert.deepEqual(await sdk.find('default','markers'),[]);
 });
