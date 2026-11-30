@@ -338,12 +338,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CustomerList"
+                  "$ref": "#/components/schemas/CustomerReadList"
                 }
               },
               "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CustomerList"
+                  "$ref": "#/components/schemas/CustomerReadList"
                 }
               }
             }
@@ -479,12 +479,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CustomerEnvelope"
+                  "$ref": "#/components/schemas/CustomerRead"
                 }
               },
               "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CustomerEnvelope"
+                  "$ref": "#/components/schemas/CustomerRead"
                 }
               }
             }
@@ -617,12 +617,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CustomerEnvelope"
+                  "$ref": "#/components/schemas/CustomerRead"
                 }
               },
               "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CustomerEnvelope"
+                  "$ref": "#/components/schemas/CustomerRead"
                 }
               }
             }
@@ -768,12 +768,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CustomerEnvelope"
+                  "$ref": "#/components/schemas/CustomerRead"
                 }
               },
               "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CustomerEnvelope"
+                  "$ref": "#/components/schemas/CustomerRead"
                 }
               }
             }
@@ -922,12 +922,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProductList"
+                  "$ref": "#/components/schemas/ProductReadList"
                 }
               },
               "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProductList"
+                  "$ref": "#/components/schemas/ProductReadList"
                 }
               }
             }
@@ -1063,12 +1063,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProductEnvelope"
+                  "$ref": "#/components/schemas/ProductRead"
                 }
               },
               "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProductEnvelope"
+                  "$ref": "#/components/schemas/ProductRead"
                 }
               }
             }
@@ -1188,12 +1188,12 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ProductWrite"
+                "$ref": "#/components/schemas/ProductUpdate"
               }
             },
             "application/vnd.api+json": {
               "schema": {
-                "$ref": "#/components/schemas/ProductWrite"
+                "$ref": "#/components/schemas/ProductUpdate"
               }
             }
           }
@@ -1204,12 +1204,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProductEnvelope"
+                  "$ref": "#/components/schemas/ProductRead"
                 }
               },
               "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProductEnvelope"
+                  "$ref": "#/components/schemas/ProductRead"
                 }
               }
             }
@@ -1342,12 +1342,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProductEnvelope"
+                  "$ref": "#/components/schemas/ProductRead"
                 }
               },
               "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProductEnvelope"
+                  "$ref": "#/components/schemas/ProductRead"
                 }
               }
             }
@@ -1496,12 +1496,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ServiceList"
+                  "$ref": "#/components/schemas/ServiceReadList"
                 }
               },
               "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ServiceList"
+                  "$ref": "#/components/schemas/ServiceReadList"
                 }
               }
             }
@@ -1708,26 +1708,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/ServiceEnvelope"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ServiceList"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/ServiceRead"
                 }
               },
               "application/vnd.api+json": {
                 "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/ServiceEnvelope"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ServiceList"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/ServiceRead"
                 }
               }
             }
@@ -1847,12 +1833,12 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ServiceWrite"
+                "$ref": "#/components/schemas/ServiceUpdate"
               }
             },
             "application/vnd.api+json": {
               "schema": {
-                "$ref": "#/components/schemas/ServiceWrite"
+                "$ref": "#/components/schemas/ServiceUpdate"
               }
             }
           }
@@ -1863,12 +1849,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ServiceEnvelope"
+                  "$ref": "#/components/schemas/ServiceRead"
                 }
               },
               "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ServiceEnvelope"
+                  "$ref": "#/components/schemas/ServiceRead"
                 }
               }
             }
@@ -2001,12 +1987,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ServiceEnvelope"
+                  "$ref": "#/components/schemas/ServiceRead"
                 }
               },
               "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ServiceEnvelope"
+                  "$ref": "#/components/schemas/ServiceRead"
                 }
               }
             }
@@ -2155,12 +2141,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CountryList"
+                  "$ref": "#/components/schemas/CountryReadList"
                 }
               },
               "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CountryList"
+                  "$ref": "#/components/schemas/CountryReadList"
                 }
               }
             }
@@ -2309,12 +2295,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TaxExemptionList"
+                  "$ref": "#/components/schemas/TaxExemptionReadList"
                 }
               },
               "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TaxExemptionList"
+                  "$ref": "#/components/schemas/TaxExemptionReadList"
                 }
               }
             }
@@ -2447,12 +2433,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TaxExemptionEnvelope"
+                  "$ref": "#/components/schemas/TaxExemptionRead"
                 }
               },
               "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TaxExemptionEnvelope"
+                  "$ref": "#/components/schemas/TaxExemptionRead"
                 }
               }
             }
@@ -2590,12 +2576,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AddressEnvelope"
+                  "$ref": "#/components/schemas/AddressRead"
                 }
               },
               "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AddressEnvelope"
+                  "$ref": "#/components/schemas/AddressRead"
                 }
               }
             }
@@ -2715,12 +2701,12 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AddressWrite"
+                "$ref": "#/components/schemas/AddressUpdate"
               }
             },
             "application/vnd.api+json": {
               "schema": {
-                "$ref": "#/components/schemas/AddressWrite"
+                "$ref": "#/components/schemas/AddressUpdate"
               }
             }
           }
@@ -2731,12 +2717,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AddressEnvelope"
+                  "$ref": "#/components/schemas/AddressRead"
                 }
               },
               "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AddressEnvelope"
+                  "$ref": "#/components/schemas/AddressRead"
                 }
               }
             }
@@ -2869,12 +2855,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AddressEnvelope"
+                  "$ref": "#/components/schemas/AddressRead"
                 }
               },
               "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AddressEnvelope"
+                  "$ref": "#/components/schemas/AddressRead"
                 }
               }
             }
@@ -4272,12 +4258,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PrintLinkEnvelope"
+                  "$ref": "#/components/schemas/PrintLinkRead"
                 }
               },
               "application/vnd.api+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PrintLinkEnvelope"
+                  "$ref": "#/components/schemas/PrintLinkRead"
                 }
               }
             }
@@ -6111,275 +6097,284 @@
       "InvoiceRead": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/InvoiceEnvelope"
-          },
-          {
-            "$ref": "#/components/schemas/InvoiceResource"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "id": {
-                "oneOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "number"
-                  }
-                ]
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceResource"
               },
-              "document_type": {
-                "type": "string",
-                "nullable": true
-              },
-              "document_no": {
-                "type": "string",
-                "nullable": true
-              },
-              "status": {
-                "anyOf": [
-                  {
-                    "type": "number",
-                    "nullable": true
-                  },
-                  {
-                    "type": "string",
-                    "nullable": true
-                  }
-                ]
-              },
-              "date": {
-                "type": "string",
-                "nullable": true
-              },
-              "due_date": {
-                "type": "string",
-                "nullable": true
-              },
-              "customer_id": {
-                "anyOf": [
-                  {
+              {
+                "type": "object",
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "document_type": {
                     "type": "string",
                     "nullable": true
                   },
-                  {
-                    "type": "number",
-                    "nullable": true
-                  }
-                ]
-              },
-              "customer_tax_registration_number": {
-                "type": "string",
-                "nullable": true
-              },
-              "customer_business_name": {
-                "type": "string",
-                "nullable": true
-              },
-              "customer_address_detail": {
-                "type": "string",
-                "nullable": true
-              },
-              "customer_postcode": {
-                "type": "string",
-                "nullable": true
-              },
-              "customer_city": {
-                "type": "string",
-                "nullable": true
-              },
-              "customer_country": {
-                "type": "string",
-                "nullable": true
-              },
-              "external_reference": {
-                "type": "string",
-                "nullable": true
-              },
-              "currency_iso_code": {
-                "type": "string",
-                "nullable": true
-              },
-              "document_series_id": {
-                "anyOf": [
-                  {
+                  "document_no": {
                     "type": "string",
                     "nullable": true
                   },
-                  {
-                    "type": "number",
-                    "nullable": true
-                  }
-                ]
-              },
-              "commercial_document_series_id": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  {
-                    "type": "number",
-                    "nullable": true
-                  }
-                ]
-              },
-              "document_series_prefix": {
-                "type": "string",
-                "nullable": true
-              },
-              "finalize": {
-                "anyOf": [
-                  {
-                    "type": "number",
-                    "nullable": true
-                  },
-                  {
-                    "type": "string",
-                    "nullable": true
-                  }
-                ]
-              },
-              "vat_included_prices": {
-                "anyOf": [
-                  {
-                    "type": "boolean",
-                    "nullable": true
-                  },
-                  {
-                    "type": "integer",
-                    "enum": [
-                      0,
-                      1
+                  "status": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "nullable": true
+                      }
                     ]
                   },
-                  {
+                  "date": {
                     "type": "string",
-                    "enum": [
-                      "0",
-                      "1",
-                      "true",
-                      "false"
+                    "nullable": true
+                  },
+                  "due_date": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "customer_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "number",
+                        "nullable": true
+                      }
                     ]
-                  }
-                ]
-              },
-              "payment_mechanism": {
-                "type": "string",
-                "nullable": true
-              },
-              "notes": {
-                "type": "string",
-                "nullable": true
-              },
-              "net_total": {
-                "anyOf": [
-                  {
-                    "type": "number",
-                    "nullable": true
                   },
-                  {
+                  "customer_tax_registration_number": {
                     "type": "string",
                     "nullable": true
-                  }
-                ]
-              },
-              "tax_payable": {
-                "anyOf": [
-                  {
-                    "type": "number",
-                    "nullable": true
                   },
-                  {
+                  "customer_business_name": {
                     "type": "string",
                     "nullable": true
-                  }
-                ]
-              },
-              "gross_total": {
-                "anyOf": [
-                  {
-                    "type": "number",
-                    "nullable": true
                   },
-                  {
+                  "customer_address_detail": {
                     "type": "string",
                     "nullable": true
-                  }
-                ]
-              },
-              "pending_total": {
-                "anyOf": [
-                  {
-                    "type": "number",
-                    "nullable": true
                   },
-                  {
+                  "customer_postcode": {
                     "type": "string",
                     "nullable": true
-                  }
-                ]
-              },
-              "created_at": {
-                "type": "string",
-                "nullable": true
-              },
-              "updated_at": {
-                "type": "string",
-                "nullable": true
-              },
-              "voided_reason": {
-                "type": "string",
-                "nullable": true
-              },
-              "parent_documents_ids": {
-                "type": "array",
-                "items": {
-                  "oneOf": [
-                    {
-                      "type": "string"
+                  },
+                  "customer_city": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "customer_country": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "external_reference": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "currency_iso_code": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "document_series_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "number",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "commercial_document_series_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "number",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "document_series_prefix": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "finalize": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "vat_included_prices": {
+                    "anyOf": [
+                      {
+                        "type": "boolean",
+                        "nullable": true
+                      },
+                      {
+                        "type": "integer",
+                        "enum": [
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "0",
+                          "1",
+                          "true",
+                          "false"
+                        ]
+                      }
+                    ]
+                  },
+                  "payment_mechanism": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "notes": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "net_total": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "tax_payable": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "gross_total": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "pending_total": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "updated_at": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "voided_reason": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "parent_documents_ids": {
+                    "type": "array",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
                     },
-                    {
-                      "type": "number"
+                    "nullable": true
+                  },
+                  "parent_document_reference": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "lines": {
+                    "type": "array",
+                    "nullable": true,
+                    "items": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/InvoiceLineAttributes"
+                        },
+                        {
+                          "$ref": "#/components/schemas/InvoiceLineResource"
+                        }
+                      ]
                     }
-                  ]
+                  },
+                  "tax_exemption_reason_id": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "id": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
                 },
-                "nullable": true
-              },
-              "parent_document_reference": {
-                "type": "string",
-                "nullable": true
-              },
-              "lines": {
-                "type": "array",
-                "nullable": true,
-                "items": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/InvoiceLineAttributes"
-                    },
-                    {
-                      "$ref": "#/components/schemas/InvoiceLineResource"
-                    }
-                  ]
-                }
-              },
-              "tax_exemption_reason_id": {
-                "oneOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "number"
-                  }
-                ]
+                "additionalProperties": true
               }
-            },
-            "required": [
-              "id"
-            ],
-            "additionalProperties": true
+            ]
+          },
+          {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/InvoiceItem"
+            }
           },
           {
             "type": "object",
@@ -6388,579 +6383,91 @@
             ],
             "properties": {
               "data": {
-                "type": "array",
-                "minItems": 1,
-                "maxItems": 1,
-                "items": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/InvoiceResource"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "oneOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "number"
-                            }
-                          ]
-                        },
-                        "document_type": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "document_no": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "status": {
-                          "anyOf": [
-                            {
-                              "type": "number",
-                              "nullable": true
-                            },
-                            {
-                              "type": "string",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "date": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "due_date": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "customer_id": {
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "nullable": true
-                            },
-                            {
-                              "type": "number",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "customer_tax_registration_number": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "customer_business_name": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "customer_address_detail": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "customer_postcode": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "customer_city": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "customer_country": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "external_reference": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "currency_iso_code": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "document_series_id": {
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "nullable": true
-                            },
-                            {
-                              "type": "number",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "commercial_document_series_id": {
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "nullable": true
-                            },
-                            {
-                              "type": "number",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "document_series_prefix": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "finalize": {
-                          "anyOf": [
-                            {
-                              "type": "number",
-                              "nullable": true
-                            },
-                            {
-                              "type": "string",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "vat_included_prices": {
-                          "anyOf": [
-                            {
-                              "type": "boolean",
-                              "nullable": true
-                            },
-                            {
-                              "type": "integer",
-                              "enum": [
-                                0,
-                                1
-                              ]
-                            },
-                            {
-                              "type": "string",
-                              "enum": [
-                                "0",
-                                "1",
-                                "true",
-                                "false"
-                              ]
-                            }
-                          ]
-                        },
-                        "payment_mechanism": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "notes": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "net_total": {
-                          "anyOf": [
-                            {
-                              "type": "number",
-                              "nullable": true
-                            },
-                            {
-                              "type": "string",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "tax_payable": {
-                          "anyOf": [
-                            {
-                              "type": "number",
-                              "nullable": true
-                            },
-                            {
-                              "type": "string",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "gross_total": {
-                          "anyOf": [
-                            {
-                              "type": "number",
-                              "nullable": true
-                            },
-                            {
-                              "type": "string",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "pending_total": {
-                          "anyOf": [
-                            {
-                              "type": "number",
-                              "nullable": true
-                            },
-                            {
-                              "type": "string",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "created_at": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "updated_at": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "voided_reason": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "parent_documents_ids": {
-                          "type": "array",
-                          "items": {
-                            "oneOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "number"
-                              }
-                            ]
-                          },
-                          "nullable": true
-                        },
-                        "parent_document_reference": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "lines": {
-                          "type": "array",
-                          "nullable": true,
-                          "items": {
-                            "anyOf": [
-                              {
-                                "$ref": "#/components/schemas/InvoiceLineAttributes"
-                              },
-                              {
-                                "$ref": "#/components/schemas/InvoiceLineResource"
-                              }
-                            ]
-                          }
-                        },
-                        "tax_exemption_reason_id": {
-                          "oneOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "number"
-                            }
-                          ]
-                        }
-                      },
-                      "required": [
-                        "id"
-                      ],
-                      "additionalProperties": true
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/InvoiceItem"
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 1,
+                    "items": {
+                      "$ref": "#/components/schemas/InvoiceItem"
                     }
-                  ]
-                }
+                  }
+                ]
               }
-            }
+            },
+            "additionalProperties": true
           }
         ]
       },
       "InvoiceReadList": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/InvoiceList"
+            "$ref": "#/components/schemas/InvoiceItem"
           },
           {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/InvoiceRead"
+              "$ref": "#/components/schemas/InvoiceItem"
             }
           },
           {
             "type": "object",
-            "properties": {
-              "data": {
-                "type": "array",
-                "items": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/InvoiceResource"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "oneOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "number"
-                            }
-                          ]
-                        },
-                        "document_type": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "document_no": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "status": {
-                          "anyOf": [
-                            {
-                              "type": "number",
-                              "nullable": true
-                            },
-                            {
-                              "type": "string",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "date": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "due_date": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "customer_id": {
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "nullable": true
-                            },
-                            {
-                              "type": "number",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "customer_tax_registration_number": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "customer_business_name": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "customer_address_detail": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "customer_postcode": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "customer_city": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "customer_country": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "external_reference": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "currency_iso_code": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "document_series_id": {
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "nullable": true
-                            },
-                            {
-                              "type": "number",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "commercial_document_series_id": {
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "nullable": true
-                            },
-                            {
-                              "type": "number",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "document_series_prefix": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "finalize": {
-                          "anyOf": [
-                            {
-                              "type": "number",
-                              "nullable": true
-                            },
-                            {
-                              "type": "string",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "vat_included_prices": {
-                          "anyOf": [
-                            {
-                              "type": "boolean",
-                              "nullable": true
-                            },
-                            {
-                              "type": "integer",
-                              "enum": [
-                                0,
-                                1
-                              ]
-                            },
-                            {
-                              "type": "string",
-                              "enum": [
-                                "0",
-                                "1",
-                                "true",
-                                "false"
-                              ]
-                            }
-                          ]
-                        },
-                        "payment_mechanism": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "notes": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "net_total": {
-                          "anyOf": [
-                            {
-                              "type": "number",
-                              "nullable": true
-                            },
-                            {
-                              "type": "string",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "tax_payable": {
-                          "anyOf": [
-                            {
-                              "type": "number",
-                              "nullable": true
-                            },
-                            {
-                              "type": "string",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "gross_total": {
-                          "anyOf": [
-                            {
-                              "type": "number",
-                              "nullable": true
-                            },
-                            {
-                              "type": "string",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "pending_total": {
-                          "anyOf": [
-                            {
-                              "type": "number",
-                              "nullable": true
-                            },
-                            {
-                              "type": "string",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "created_at": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "updated_at": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "voided_reason": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "parent_documents_ids": {
-                          "type": "array",
-                          "items": {
-                            "oneOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "number"
-                              }
-                            ]
-                          },
-                          "nullable": true
-                        },
-                        "parent_document_reference": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "lines": {
-                          "type": "array",
-                          "nullable": true,
-                          "items": {
-                            "anyOf": [
-                              {
-                                "$ref": "#/components/schemas/InvoiceLineAttributes"
-                              },
-                              {
-                                "$ref": "#/components/schemas/InvoiceLineResource"
-                              }
-                            ]
-                          }
-                        },
-                        "tax_exemption_reason_id": {
-                          "oneOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "number"
-                            }
-                          ]
-                        }
-                      },
-                      "required": [
-                        "id"
-                      ],
-                      "additionalProperties": true
-                    }
-                  ]
-                }
-              }
-            },
             "required": [
               "data"
             ],
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/InvoiceItem"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/InvoiceItem"
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "nullable": true,
+                    "enum": [
+                      null
+                    ]
+                  }
+                ]
+              },
+              "links": {
+                "type": "object",
+                "nullable": true,
+                "properties": {
+                  "next": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  }
+                }
+              },
+              "included": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
             "additionalProperties": true
           }
         ]
@@ -7237,169 +6744,178 @@
       "InvoiceLineRead": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/InvoiceLineEnvelope"
-          },
-          {
-            "$ref": "#/components/schemas/InvoiceLineResource"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "id": {
-                "oneOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "number"
-                  }
-                ]
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceLineResource"
               },
-              "document_id": {
-                "anyOf": [
-                  {
+              {
+                "type": "object",
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "document_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "number",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "item_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "number",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "item_type": {
                     "type": "string",
                     "nullable": true
                   },
-                  {
-                    "type": "number",
-                    "nullable": true
-                  }
-                ]
-              },
-              "item_id": {
-                "anyOf": [
-                  {
+                  "item_code": {
                     "type": "string",
                     "nullable": true
                   },
-                  {
-                    "type": "number",
-                    "nullable": true
-                  }
-                ]
-              },
-              "item_type": {
-                "type": "string",
-                "nullable": true
-              },
-              "item_code": {
-                "type": "string",
-                "nullable": true
-              },
-              "description": {
-                "type": "string",
-                "nullable": true
-              },
-              "quantity": {
-                "anyOf": [
-                  {
-                    "type": "number",
-                    "nullable": true
-                  },
-                  {
-                    "type": "string",
-                    "nullable": true
-                  }
-                ]
-              },
-              "unit_price": {
-                "anyOf": [
-                  {
-                    "type": "number",
-                    "nullable": true
-                  },
-                  {
-                    "type": "string",
-                    "nullable": true
-                  }
-                ]
-              },
-              "net_amount": {
-                "anyOf": [
-                  {
-                    "type": "number",
-                    "nullable": true
-                  },
-                  {
-                    "type": "string",
-                    "nullable": true
-                  }
-                ]
-              },
-              "tax_code": {
-                "type": "string",
-                "nullable": true
-              },
-              "tax_percentage": {
-                "anyOf": [
-                  {
-                    "type": "number",
-                    "nullable": true
-                  },
-                  {
-                    "type": "string",
-                    "nullable": true
-                  }
-                ]
-              },
-              "tax_amount": {
-                "anyOf": [
-                  {
-                    "type": "number",
-                    "nullable": true
-                  },
-                  {
-                    "type": "string",
-                    "nullable": true
-                  }
-                ]
-              },
-              "exemption_reason": {
-                "type": "string",
-                "nullable": true
-              },
-              "original_document_no": {
-                "type": "string",
-                "nullable": true
-              },
-              "unit_of_measure_id": {
-                "anyOf": [
-                  {
+                  "description": {
                     "type": "string",
                     "nullable": true
                   },
-                  {
-                    "type": "number",
-                    "nullable": true
-                  }
-                ]
-              },
-              "tax_id": {
-                "anyOf": [
-                  {
+                  "quantity": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "unit_price": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "net_amount": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "tax_code": {
                     "type": "string",
                     "nullable": true
                   },
-                  {
-                    "type": "number",
+                  "tax_percentage": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "tax_amount": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "exemption_reason": {
+                    "type": "string",
                     "nullable": true
+                  },
+                  "original_document_no": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "unit_of_measure_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "number",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "tax_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "number",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "settlement_expression": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "tax_country_region": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "id": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
                   }
-                ]
-              },
-              "settlement_expression": {
-                "type": "string",
-                "nullable": true
-              },
-              "tax_country_region": {
-                "type": "string",
-                "nullable": true
+                },
+                "additionalProperties": true
               }
-            },
-            "required": [
-              "id"
-            ],
-            "additionalProperties": true
+            ]
+          },
+          {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLineItem"
+            }
           },
           {
             "type": "object",
@@ -7408,204 +6924,91 @@
             ],
             "properties": {
               "data": {
-                "type": "array",
-                "minItems": 1,
-                "maxItems": 1,
-                "items": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/InvoiceLineResource"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "oneOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "number"
-                            }
-                          ]
-                        },
-                        "document_id": {
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "nullable": true
-                            },
-                            {
-                              "type": "number",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "item_id": {
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "nullable": true
-                            },
-                            {
-                              "type": "number",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "item_type": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "item_code": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "description": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "quantity": {
-                          "anyOf": [
-                            {
-                              "type": "number",
-                              "nullable": true
-                            },
-                            {
-                              "type": "string",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "unit_price": {
-                          "anyOf": [
-                            {
-                              "type": "number",
-                              "nullable": true
-                            },
-                            {
-                              "type": "string",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "net_amount": {
-                          "anyOf": [
-                            {
-                              "type": "number",
-                              "nullable": true
-                            },
-                            {
-                              "type": "string",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "tax_code": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "tax_percentage": {
-                          "anyOf": [
-                            {
-                              "type": "number",
-                              "nullable": true
-                            },
-                            {
-                              "type": "string",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "tax_amount": {
-                          "anyOf": [
-                            {
-                              "type": "number",
-                              "nullable": true
-                            },
-                            {
-                              "type": "string",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "exemption_reason": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "original_document_no": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "unit_of_measure_id": {
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "nullable": true
-                            },
-                            {
-                              "type": "number",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "tax_id": {
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "nullable": true
-                            },
-                            {
-                              "type": "number",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "settlement_expression": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "tax_country_region": {
-                          "type": "string",
-                          "nullable": true
-                        }
-                      },
-                      "required": [
-                        "id"
-                      ],
-                      "additionalProperties": true
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/InvoiceLineItem"
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 1,
+                    "items": {
+                      "$ref": "#/components/schemas/InvoiceLineItem"
                     }
-                  ]
-                }
+                  }
+                ]
               }
-            }
+            },
+            "additionalProperties": true
           }
         ]
       },
       "InvoiceLineReadList": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/InvoiceLineList"
+            "$ref": "#/components/schemas/InvoiceLineItem"
           },
           {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/InvoiceLineRead"
+              "$ref": "#/components/schemas/InvoiceLineItem"
             }
           },
           {
             "type": "object",
-            "properties": {
-              "data": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/InvoiceLineRead"
-                }
-              }
-            },
             "required": [
               "data"
             ],
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/InvoiceLineItem"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/InvoiceLineItem"
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "nullable": true,
+                    "enum": [
+                      null
+                    ]
+                  }
+                ]
+              },
+              "links": {
+                "type": "object",
+                "nullable": true,
+                "properties": {
+                  "next": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  }
+                }
+              },
+              "included": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
             "additionalProperties": true
           }
         ]
@@ -7902,219 +7305,161 @@
       "ReceiptRead": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/ReceiptEnvelope"
-          },
-          {
-            "$ref": "#/components/schemas/ReceiptResource"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "id": {
-                "oneOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "number"
-                  }
-                ]
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReceiptResource"
               },
-              "date": {
-                "type": "string",
-                "nullable": true
-              },
-              "customer_id": {
-                "anyOf": [
-                  {
+              {
+                "type": "object",
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "date": {
                     "type": "string",
                     "nullable": true
                   },
-                  {
-                    "type": "number",
-                    "nullable": true
-                  }
-                ]
-              },
-              "payment_mechanism": {
-                "type": "string",
-                "nullable": true
-              },
-              "bank_account_id": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  {
-                    "type": "number",
-                    "nullable": true
-                  }
-                ]
-              },
-              "cash_account_id": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  {
-                    "type": "number",
-                    "nullable": true
-                  }
-                ]
-              },
-              "commercial_document_series_id": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  {
-                    "type": "number",
-                    "nullable": true
-                  }
-                ]
-              },
-              "document_no": {
-                "type": "string",
-                "nullable": true
-              },
-              "status": {
-                "anyOf": [
-                  {
-                    "type": "number",
-                    "nullable": true
-                  },
-                  {
-                    "type": "string",
-                    "nullable": true
-                  }
-                ]
-              },
-              "currency_iso_code": {
-                "type": "string",
-                "nullable": true
-              },
-              "gross_total": {
-                "anyOf": [
-                  {
-                    "type": "number",
-                    "nullable": true
-                  },
-                  {
-                    "type": "string",
-                    "nullable": true
-                  }
-                ]
-              },
-              "net_total": {
-                "anyOf": [
-                  {
-                    "type": "number",
-                    "nullable": true
-                  },
-                  {
-                    "type": "string",
-                    "nullable": true
-                  }
-                ]
-              },
-              "deleted": {
-                "anyOf": [
-                  {
-                    "type": "boolean",
-                    "nullable": true
-                  },
-                  {
-                    "type": "integer",
-                    "enum": [
-                      0,
-                      1
+                  "customer_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "number",
+                        "nullable": true
+                      }
                     ]
                   },
-                  {
+                  "payment_mechanism": {
                     "type": "string",
-                    "enum": [
-                      "0",
-                      "1",
-                      "true",
-                      "false"
-                    ]
-                  }
-                ]
-              },
-              "voided_reason": {
-                "type": "string",
-                "nullable": true
-              },
-              "created_at": {
-                "type": "string",
-                "nullable": true
-              },
-              "updated_at": {
-                "type": "string",
-                "nullable": true
-              },
-              "lines": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "receivable_type": {
-                      "type": "string"
-                    },
-                    "receivable_id": {
-                      "oneOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "number"
-                        }
-                      ]
-                    },
-                    "received_value": {
-                      "anyOf": [
-                        {
-                          "type": "number",
-                          "nullable": true
-                        },
-                        {
-                          "type": "string",
-                          "nullable": true
-                        }
-                      ]
-                    }
+                    "nullable": true
                   },
-                  "additionalProperties": true
-                }
-              }
-            },
-            "required": [
-              "id"
-            ],
-            "additionalProperties": true
-          },
-          {
-            "type": "object",
-            "required": [
-              "data"
-            ],
-            "properties": {
-              "data": {
-                "type": "array",
-                "minItems": 1,
-                "maxItems": 1,
-                "items": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/ReceiptResource"
-                    },
-                    {
+                  "bank_account_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "number",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "cash_account_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "number",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "commercial_document_series_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "number",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "document_no": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "status": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "currency_iso_code": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "gross_total": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "net_total": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "deleted": {
+                    "anyOf": [
+                      {
+                        "type": "boolean",
+                        "nullable": true
+                      },
+                      {
+                        "type": "integer",
+                        "enum": [
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "0",
+                          "1",
+                          "true",
+                          "false"
+                        ]
+                      }
+                    ]
+                  },
+                  "voided_reason": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "updated_at": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "lines": {
+                    "type": "array",
+                    "items": {
                       "type": "object",
                       "properties": {
-                        "id": {
+                        "receivable_type": {
+                          "type": "string"
+                        },
+                        "receivable_id": {
                           "oneOf": [
                             {
                               "type": "string"
@@ -8124,67 +7469,7 @@
                             }
                           ]
                         },
-                        "date": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "customer_id": {
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "nullable": true
-                            },
-                            {
-                              "type": "number",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "payment_mechanism": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "bank_account_id": {
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "nullable": true
-                            },
-                            {
-                              "type": "number",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "cash_account_id": {
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "nullable": true
-                            },
-                            {
-                              "type": "number",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "commercial_document_series_id": {
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "nullable": true
-                            },
-                            {
-                              "type": "number",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "document_no": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "status": {
+                        "received_value": {
                           "anyOf": [
                             {
                               "type": "number",
@@ -8195,335 +7480,126 @@
                               "nullable": true
                             }
                           ]
-                        },
-                        "currency_iso_code": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "gross_total": {
-                          "anyOf": [
-                            {
-                              "type": "number",
-                              "nullable": true
-                            },
-                            {
-                              "type": "string",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "net_total": {
-                          "anyOf": [
-                            {
-                              "type": "number",
-                              "nullable": true
-                            },
-                            {
-                              "type": "string",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "deleted": {
-                          "anyOf": [
-                            {
-                              "type": "boolean",
-                              "nullable": true
-                            },
-                            {
-                              "type": "integer",
-                              "enum": [
-                                0,
-                                1
-                              ]
-                            },
-                            {
-                              "type": "string",
-                              "enum": [
-                                "0",
-                                "1",
-                                "true",
-                                "false"
-                              ]
-                            }
-                          ]
-                        },
-                        "voided_reason": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "created_at": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "updated_at": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "lines": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "receivable_type": {
-                                "type": "string"
-                              },
-                              "receivable_id": {
-                                "oneOf": [
-                                  {
-                                    "type": "string"
-                                  },
-                                  {
-                                    "type": "number"
-                                  }
-                                ]
-                              },
-                              "received_value": {
-                                "anyOf": [
-                                  {
-                                    "type": "number",
-                                    "nullable": true
-                                  },
-                                  {
-                                    "type": "string",
-                                    "nullable": true
-                                  }
-                                ]
-                              }
-                            },
-                            "additionalProperties": true
-                          }
                         }
                       },
-                      "required": [
-                        "id"
-                      ],
                       "additionalProperties": true
                     }
-                  ]
-                }
+                  },
+                  "id": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": true
               }
+            ]
+          },
+          {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/ReceiptItem"
             }
+          },
+          {
+            "type": "object",
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ReceiptItem"
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 1,
+                    "items": {
+                      "$ref": "#/components/schemas/ReceiptItem"
+                    }
+                  }
+                ]
+              }
+            },
+            "additionalProperties": true
           }
         ]
       },
       "ReceiptReadList": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/ReceiptList"
+            "$ref": "#/components/schemas/ReceiptItem"
           },
           {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ReceiptRead"
+              "$ref": "#/components/schemas/ReceiptItem"
             }
           },
           {
             "type": "object",
-            "properties": {
-              "data": {
-                "type": "array",
-                "items": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/ReceiptResource"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "oneOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "number"
-                            }
-                          ]
-                        },
-                        "date": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "customer_id": {
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "nullable": true
-                            },
-                            {
-                              "type": "number",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "payment_mechanism": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "bank_account_id": {
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "nullable": true
-                            },
-                            {
-                              "type": "number",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "cash_account_id": {
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "nullable": true
-                            },
-                            {
-                              "type": "number",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "commercial_document_series_id": {
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "nullable": true
-                            },
-                            {
-                              "type": "number",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "document_no": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "status": {
-                          "anyOf": [
-                            {
-                              "type": "number",
-                              "nullable": true
-                            },
-                            {
-                              "type": "string",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "currency_iso_code": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "gross_total": {
-                          "anyOf": [
-                            {
-                              "type": "number",
-                              "nullable": true
-                            },
-                            {
-                              "type": "string",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "net_total": {
-                          "anyOf": [
-                            {
-                              "type": "number",
-                              "nullable": true
-                            },
-                            {
-                              "type": "string",
-                              "nullable": true
-                            }
-                          ]
-                        },
-                        "deleted": {
-                          "anyOf": [
-                            {
-                              "type": "boolean",
-                              "nullable": true
-                            },
-                            {
-                              "type": "integer",
-                              "enum": [
-                                0,
-                                1
-                              ]
-                            },
-                            {
-                              "type": "string",
-                              "enum": [
-                                "0",
-                                "1",
-                                "true",
-                                "false"
-                              ]
-                            }
-                          ]
-                        },
-                        "voided_reason": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "created_at": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "updated_at": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "lines": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "receivable_type": {
-                                "type": "string"
-                              },
-                              "receivable_id": {
-                                "oneOf": [
-                                  {
-                                    "type": "string"
-                                  },
-                                  {
-                                    "type": "number"
-                                  }
-                                ]
-                              },
-                              "received_value": {
-                                "anyOf": [
-                                  {
-                                    "type": "number",
-                                    "nullable": true
-                                  },
-                                  {
-                                    "type": "string",
-                                    "nullable": true
-                                  }
-                                ]
-                              }
-                            },
-                            "additionalProperties": true
-                          }
-                        }
-                      },
-                      "required": [
-                        "id"
-                      ],
-                      "additionalProperties": true
-                    }
-                  ]
-                }
-              }
-            },
             "required": [
               "data"
             ],
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ReceiptItem"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/ReceiptItem"
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "nullable": true,
+                    "enum": [
+                      null
+                    ]
+                  }
+                ]
+              },
+              "links": {
+                "type": "object",
+                "nullable": true,
+                "properties": {
+                  "next": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  }
+                }
+              },
+              "included": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
             "additionalProperties": true
           }
         ]
@@ -8546,7 +7622,16 @@
                     "type": "string"
                   },
                   "port": {
-                    "type": "number"
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    ]
                   },
                   "path": {
                     "type": "string"
@@ -8917,6 +8002,2582 @@
           }
         },
         "additionalProperties": true
+      },
+      "CustomerItem": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/CustomerResource"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "tax_registration_number": {
+                "type": "string",
+                "nullable": true
+              },
+              "business_name": {
+                "type": "string",
+                "nullable": true
+              },
+              "email": {
+                "type": "string",
+                "nullable": true
+              },
+              "phone_number": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  {
+                    "type": "number",
+                    "nullable": true
+                  }
+                ]
+              },
+              "mobile_number": {
+                "type": "string",
+                "nullable": true
+              },
+              "country_iso_alpha_2": {
+                "type": "string",
+                "nullable": true
+              },
+              "contact_name": {
+                "type": "string",
+                "nullable": true
+              },
+              "website": {
+                "type": "string",
+                "nullable": true
+              },
+              "observations": {
+                "type": "string",
+                "nullable": true
+              },
+              "internal_observations": {
+                "type": "string",
+                "nullable": true
+              },
+              "id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "CustomerRead": {
+        "anyOf": [
+          {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CustomerResource"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "tax_registration_number": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "business_name": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "email": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "phone_number": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "number",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "mobile_number": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "country_iso_alpha_2": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "contact_name": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "website": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "observations": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "internal_observations": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "id": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": true
+              }
+            ]
+          },
+          {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/CustomerItem"
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CustomerItem"
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 1,
+                    "items": {
+                      "$ref": "#/components/schemas/CustomerItem"
+                    }
+                  }
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "CustomerReadList": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/CustomerItem"
+          },
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerItem"
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CustomerItem"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/CustomerItem"
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "nullable": true,
+                    "enum": [
+                      null
+                    ]
+                  }
+                ]
+              },
+              "links": {
+                "type": "object",
+                "nullable": true,
+                "properties": {
+                  "next": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  }
+                }
+              },
+              "included": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "AddressItem": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/AddressResource"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "addressable_type": {
+                "type": "string",
+                "nullable": true
+              },
+              "addressable_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  {
+                    "type": "number",
+                    "nullable": true
+                  }
+                ]
+              },
+              "address_detail": {
+                "type": "string",
+                "nullable": true
+              },
+              "postcode": {
+                "type": "string",
+                "nullable": true
+              },
+              "city": {
+                "type": "string",
+                "nullable": true
+              },
+              "region": {
+                "type": "string",
+                "nullable": true
+              },
+              "country_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  {
+                    "type": "number",
+                    "nullable": true
+                  }
+                ]
+              },
+              "is_primary": {
+                "anyOf": [
+                  {
+                    "type": "boolean",
+                    "nullable": true
+                  },
+                  {
+                    "type": "integer",
+                    "enum": [
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "0",
+                      "1",
+                      "true",
+                      "false"
+                    ]
+                  }
+                ]
+              },
+              "id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "AddressRead": {
+        "anyOf": [
+          {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AddressResource"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "addressable_type": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "addressable_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "number",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "address_detail": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "postcode": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "city": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "region": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "country_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "number",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "is_primary": {
+                    "anyOf": [
+                      {
+                        "type": "boolean",
+                        "nullable": true
+                      },
+                      {
+                        "type": "integer",
+                        "enum": [
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "0",
+                          "1",
+                          "true",
+                          "false"
+                        ]
+                      }
+                    ]
+                  },
+                  "id": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": true
+              }
+            ]
+          },
+          {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/AddressItem"
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/AddressItem"
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 1,
+                    "items": {
+                      "$ref": "#/components/schemas/AddressItem"
+                    }
+                  }
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "AddressReadList": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/AddressItem"
+          },
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AddressItem"
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/AddressItem"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/AddressItem"
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "nullable": true,
+                    "enum": [
+                      null
+                    ]
+                  }
+                ]
+              },
+              "links": {
+                "type": "object",
+                "nullable": true,
+                "properties": {
+                  "next": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  }
+                }
+              },
+              "included": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "ProductItem": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ProductResource"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "nullable": true
+              },
+              "item_code": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  {
+                    "type": "number",
+                    "nullable": true
+                  }
+                ]
+              },
+              "item_description": {
+                "type": "string",
+                "nullable": true
+              },
+              "sales_price": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "nullable": true
+                  },
+                  {
+                    "type": "string",
+                    "nullable": true
+                  }
+                ]
+              },
+              "sales_price_includes_vat": {
+                "anyOf": [
+                  {
+                    "type": "boolean",
+                    "nullable": true
+                  },
+                  {
+                    "type": "integer",
+                    "enum": [
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "0",
+                      "1",
+                      "true",
+                      "false"
+                    ]
+                  }
+                ]
+              },
+              "tax_code": {
+                "type": "string",
+                "nullable": true
+              },
+              "tax_exemption_reason_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  {
+                    "type": "number",
+                    "nullable": true
+                  }
+                ]
+              },
+              "applied_tax_exemption_reason_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  {
+                    "type": "number",
+                    "nullable": true
+                  }
+                ]
+              },
+              "applied_tax_code": {
+                "type": "string",
+                "nullable": true
+              },
+              "is_active": {
+                "anyOf": [
+                  {
+                    "type": "boolean",
+                    "nullable": true
+                  },
+                  {
+                    "type": "integer",
+                    "enum": [
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "0",
+                      "1",
+                      "true",
+                      "false"
+                    ]
+                  }
+                ]
+              },
+              "id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "ProductRead": {
+        "anyOf": [
+          {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProductResource"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "item_code": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "number",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "item_description": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "sales_price": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "sales_price_includes_vat": {
+                    "anyOf": [
+                      {
+                        "type": "boolean",
+                        "nullable": true
+                      },
+                      {
+                        "type": "integer",
+                        "enum": [
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "0",
+                          "1",
+                          "true",
+                          "false"
+                        ]
+                      }
+                    ]
+                  },
+                  "tax_code": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "tax_exemption_reason_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "number",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "applied_tax_exemption_reason_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "number",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "applied_tax_code": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "is_active": {
+                    "anyOf": [
+                      {
+                        "type": "boolean",
+                        "nullable": true
+                      },
+                      {
+                        "type": "integer",
+                        "enum": [
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "0",
+                          "1",
+                          "true",
+                          "false"
+                        ]
+                      }
+                    ]
+                  },
+                  "id": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": true
+              }
+            ]
+          },
+          {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/ProductItem"
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ProductItem"
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 1,
+                    "items": {
+                      "$ref": "#/components/schemas/ProductItem"
+                    }
+                  }
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "ProductReadList": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ProductItem"
+          },
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductItem"
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ProductItem"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/ProductItem"
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "nullable": true,
+                    "enum": [
+                      null
+                    ]
+                  }
+                ]
+              },
+              "links": {
+                "type": "object",
+                "nullable": true,
+                "properties": {
+                  "next": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  }
+                }
+              },
+              "included": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "ServiceItem": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ServiceResource"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "nullable": true
+              },
+              "item_code": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  {
+                    "type": "number",
+                    "nullable": true
+                  }
+                ]
+              },
+              "item_description": {
+                "type": "string",
+                "nullable": true
+              },
+              "sales_price": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "nullable": true
+                  },
+                  {
+                    "type": "string",
+                    "nullable": true
+                  }
+                ]
+              },
+              "sales_price_includes_vat": {
+                "anyOf": [
+                  {
+                    "type": "boolean",
+                    "nullable": true
+                  },
+                  {
+                    "type": "integer",
+                    "enum": [
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "0",
+                      "1",
+                      "true",
+                      "false"
+                    ]
+                  }
+                ]
+              },
+              "tax_code": {
+                "type": "string",
+                "nullable": true
+              },
+              "tax_exemption_reason_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  {
+                    "type": "number",
+                    "nullable": true
+                  }
+                ]
+              },
+              "applied_tax_exemption_reason_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  {
+                    "type": "number",
+                    "nullable": true
+                  }
+                ]
+              },
+              "applied_tax_code": {
+                "type": "string",
+                "nullable": true
+              },
+              "is_active": {
+                "anyOf": [
+                  {
+                    "type": "boolean",
+                    "nullable": true
+                  },
+                  {
+                    "type": "integer",
+                    "enum": [
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "0",
+                      "1",
+                      "true",
+                      "false"
+                    ]
+                  }
+                ]
+              },
+              "id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "ServiceRead": {
+        "anyOf": [
+          {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ServiceResource"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "item_code": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "number",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "item_description": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "sales_price": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "sales_price_includes_vat": {
+                    "anyOf": [
+                      {
+                        "type": "boolean",
+                        "nullable": true
+                      },
+                      {
+                        "type": "integer",
+                        "enum": [
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "0",
+                          "1",
+                          "true",
+                          "false"
+                        ]
+                      }
+                    ]
+                  },
+                  "tax_code": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "tax_exemption_reason_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "number",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "applied_tax_exemption_reason_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "number",
+                        "nullable": true
+                      }
+                    ]
+                  },
+                  "applied_tax_code": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "is_active": {
+                    "anyOf": [
+                      {
+                        "type": "boolean",
+                        "nullable": true
+                      },
+                      {
+                        "type": "integer",
+                        "enum": [
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "0",
+                          "1",
+                          "true",
+                          "false"
+                        ]
+                      }
+                    ]
+                  },
+                  "id": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": true
+              }
+            ]
+          },
+          {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/ServiceItem"
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ServiceItem"
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 1,
+                    "items": {
+                      "$ref": "#/components/schemas/ServiceItem"
+                    }
+                  }
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "ServiceReadList": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ServiceItem"
+          },
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ServiceItem"
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ServiceItem"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/ServiceItem"
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "nullable": true,
+                    "enum": [
+                      null
+                    ]
+                  }
+                ]
+              },
+              "links": {
+                "type": "object",
+                "nullable": true,
+                "properties": {
+                  "next": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  }
+                }
+              },
+              "included": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "CountryItem": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/CountryResource"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "iso_alpha_2": {
+                "type": "string",
+                "nullable": true
+              },
+              "id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "CountryRead": {
+        "anyOf": [
+          {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CountryResource"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "iso_alpha_2": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "id": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": true
+              }
+            ]
+          },
+          {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/CountryItem"
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CountryItem"
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 1,
+                    "items": {
+                      "$ref": "#/components/schemas/CountryItem"
+                    }
+                  }
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "CountryReadList": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/CountryItem"
+          },
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CountryItem"
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CountryItem"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/CountryItem"
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "nullable": true,
+                    "enum": [
+                      null
+                    ]
+                  }
+                ]
+              },
+              "links": {
+                "type": "object",
+                "nullable": true,
+                "properties": {
+                  "next": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  }
+                }
+              },
+              "included": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "TaxExemptionItem": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/TaxExemptionResource"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "nullable": true
+              },
+              "description": {
+                "type": "string",
+                "nullable": true
+              },
+              "id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "TaxExemptionRead": {
+        "anyOf": [
+          {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaxExemptionResource"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "description": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "id": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": true
+              }
+            ]
+          },
+          {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/TaxExemptionItem"
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/TaxExemptionItem"
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 1,
+                    "items": {
+                      "$ref": "#/components/schemas/TaxExemptionItem"
+                    }
+                  }
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "TaxExemptionReadList": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/TaxExemptionItem"
+          },
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaxExemptionItem"
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/TaxExemptionItem"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/TaxExemptionItem"
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "nullable": true,
+                    "enum": [
+                      null
+                    ]
+                  }
+                ]
+              },
+              "links": {
+                "type": "object",
+                "nullable": true,
+                "properties": {
+                  "next": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  }
+                }
+              },
+              "included": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "InvoiceItem": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/InvoiceResource"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "document_type": {
+                "type": "string",
+                "nullable": true
+              },
+              "document_no": {
+                "type": "string",
+                "nullable": true
+              },
+              "status": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "nullable": true
+                  },
+                  {
+                    "type": "string",
+                    "nullable": true
+                  }
+                ]
+              },
+              "date": {
+                "type": "string",
+                "nullable": true
+              },
+              "due_date": {
+                "type": "string",
+                "nullable": true
+              },
+              "customer_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  {
+                    "type": "number",
+                    "nullable": true
+                  }
+                ]
+              },
+              "customer_tax_registration_number": {
+                "type": "string",
+                "nullable": true
+              },
+              "customer_business_name": {
+                "type": "string",
+                "nullable": true
+              },
+              "customer_address_detail": {
+                "type": "string",
+                "nullable": true
+              },
+              "customer_postcode": {
+                "type": "string",
+                "nullable": true
+              },
+              "customer_city": {
+                "type": "string",
+                "nullable": true
+              },
+              "customer_country": {
+                "type": "string",
+                "nullable": true
+              },
+              "external_reference": {
+                "type": "string",
+                "nullable": true
+              },
+              "currency_iso_code": {
+                "type": "string",
+                "nullable": true
+              },
+              "document_series_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  {
+                    "type": "number",
+                    "nullable": true
+                  }
+                ]
+              },
+              "commercial_document_series_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  {
+                    "type": "number",
+                    "nullable": true
+                  }
+                ]
+              },
+              "document_series_prefix": {
+                "type": "string",
+                "nullable": true
+              },
+              "finalize": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "nullable": true
+                  },
+                  {
+                    "type": "string",
+                    "nullable": true
+                  }
+                ]
+              },
+              "vat_included_prices": {
+                "anyOf": [
+                  {
+                    "type": "boolean",
+                    "nullable": true
+                  },
+                  {
+                    "type": "integer",
+                    "enum": [
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "0",
+                      "1",
+                      "true",
+                      "false"
+                    ]
+                  }
+                ]
+              },
+              "payment_mechanism": {
+                "type": "string",
+                "nullable": true
+              },
+              "notes": {
+                "type": "string",
+                "nullable": true
+              },
+              "net_total": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "nullable": true
+                  },
+                  {
+                    "type": "string",
+                    "nullable": true
+                  }
+                ]
+              },
+              "tax_payable": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "nullable": true
+                  },
+                  {
+                    "type": "string",
+                    "nullable": true
+                  }
+                ]
+              },
+              "gross_total": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "nullable": true
+                  },
+                  {
+                    "type": "string",
+                    "nullable": true
+                  }
+                ]
+              },
+              "pending_total": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "nullable": true
+                  },
+                  {
+                    "type": "string",
+                    "nullable": true
+                  }
+                ]
+              },
+              "created_at": {
+                "type": "string",
+                "nullable": true
+              },
+              "updated_at": {
+                "type": "string",
+                "nullable": true
+              },
+              "voided_reason": {
+                "type": "string",
+                "nullable": true
+              },
+              "parent_documents_ids": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "nullable": true
+              },
+              "parent_document_reference": {
+                "type": "string",
+                "nullable": true
+              },
+              "lines": {
+                "type": "array",
+                "nullable": true,
+                "items": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/InvoiceLineAttributes"
+                    },
+                    {
+                      "$ref": "#/components/schemas/InvoiceLineResource"
+                    }
+                  ]
+                }
+              },
+              "tax_exemption_reason_id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "InvoiceLineItem": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/InvoiceLineResource"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "document_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  {
+                    "type": "number",
+                    "nullable": true
+                  }
+                ]
+              },
+              "item_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  {
+                    "type": "number",
+                    "nullable": true
+                  }
+                ]
+              },
+              "item_type": {
+                "type": "string",
+                "nullable": true
+              },
+              "item_code": {
+                "type": "string",
+                "nullable": true
+              },
+              "description": {
+                "type": "string",
+                "nullable": true
+              },
+              "quantity": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "nullable": true
+                  },
+                  {
+                    "type": "string",
+                    "nullable": true
+                  }
+                ]
+              },
+              "unit_price": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "nullable": true
+                  },
+                  {
+                    "type": "string",
+                    "nullable": true
+                  }
+                ]
+              },
+              "net_amount": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "nullable": true
+                  },
+                  {
+                    "type": "string",
+                    "nullable": true
+                  }
+                ]
+              },
+              "tax_code": {
+                "type": "string",
+                "nullable": true
+              },
+              "tax_percentage": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "nullable": true
+                  },
+                  {
+                    "type": "string",
+                    "nullable": true
+                  }
+                ]
+              },
+              "tax_amount": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "nullable": true
+                  },
+                  {
+                    "type": "string",
+                    "nullable": true
+                  }
+                ]
+              },
+              "exemption_reason": {
+                "type": "string",
+                "nullable": true
+              },
+              "original_document_no": {
+                "type": "string",
+                "nullable": true
+              },
+              "unit_of_measure_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  {
+                    "type": "number",
+                    "nullable": true
+                  }
+                ]
+              },
+              "tax_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  {
+                    "type": "number",
+                    "nullable": true
+                  }
+                ]
+              },
+              "settlement_expression": {
+                "type": "string",
+                "nullable": true
+              },
+              "tax_country_region": {
+                "type": "string",
+                "nullable": true
+              },
+              "id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "ReceiptItem": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ReceiptResource"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "date": {
+                "type": "string",
+                "nullable": true
+              },
+              "customer_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  {
+                    "type": "number",
+                    "nullable": true
+                  }
+                ]
+              },
+              "payment_mechanism": {
+                "type": "string",
+                "nullable": true
+              },
+              "bank_account_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  {
+                    "type": "number",
+                    "nullable": true
+                  }
+                ]
+              },
+              "cash_account_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  {
+                    "type": "number",
+                    "nullable": true
+                  }
+                ]
+              },
+              "commercial_document_series_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  {
+                    "type": "number",
+                    "nullable": true
+                  }
+                ]
+              },
+              "document_no": {
+                "type": "string",
+                "nullable": true
+              },
+              "status": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "nullable": true
+                  },
+                  {
+                    "type": "string",
+                    "nullable": true
+                  }
+                ]
+              },
+              "currency_iso_code": {
+                "type": "string",
+                "nullable": true
+              },
+              "gross_total": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "nullable": true
+                  },
+                  {
+                    "type": "string",
+                    "nullable": true
+                  }
+                ]
+              },
+              "net_total": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "nullable": true
+                  },
+                  {
+                    "type": "string",
+                    "nullable": true
+                  }
+                ]
+              },
+              "deleted": {
+                "anyOf": [
+                  {
+                    "type": "boolean",
+                    "nullable": true
+                  },
+                  {
+                    "type": "integer",
+                    "enum": [
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "0",
+                      "1",
+                      "true",
+                      "false"
+                    ]
+                  }
+                ]
+              },
+              "voided_reason": {
+                "type": "string",
+                "nullable": true
+              },
+              "created_at": {
+                "type": "string",
+                "nullable": true
+              },
+              "updated_at": {
+                "type": "string",
+                "nullable": true
+              },
+              "lines": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "receivable_type": {
+                      "type": "string"
+                    },
+                    "receivable_id": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    },
+                    "received_value": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "nullable": true
+                        },
+                        {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "PrintLinkItem": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/PrintLinkResource"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "url": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "scheme": {
+                        "type": "string"
+                      },
+                      "host": {
+                        "type": "string"
+                      },
+                      "port": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "nullable": true
+                          },
+                          {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        ]
+                      },
+                      "path": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "scheme",
+                      "host",
+                      "path"
+                    ],
+                    "additionalProperties": true
+                  }
+                ]
+              },
+              "id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "PrintLinkRead": {
+        "anyOf": [
+          {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrintLinkResource"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "url": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "scheme": {
+                            "type": "string"
+                          },
+                          "host": {
+                            "type": "string"
+                          },
+                          "port": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "nullable": true
+                              },
+                              {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            ]
+                          },
+                          "path": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "scheme",
+                          "host",
+                          "path"
+                        ],
+                        "additionalProperties": true
+                      }
+                    ]
+                  },
+                  "id": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": true
+              }
+            ]
+          },
+          {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/PrintLinkItem"
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PrintLinkItem"
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 1,
+                    "items": {
+                      "$ref": "#/components/schemas/PrintLinkItem"
+                    }
+                  }
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "PrintLinkReadList": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/PrintLinkItem"
+          },
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrintLinkItem"
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PrintLinkItem"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/PrintLinkItem"
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "nullable": true,
+                    "enum": [
+                      null
+                    ]
+                  }
+                ]
+              },
+              "links": {
+                "type": "object",
+                "nullable": true,
+                "properties": {
+                  "next": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  }
+                }
+              },
+              "included": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "AddressUpdate": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AddressWrite"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "object",
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ProductUpdate": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProductWrite"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "object",
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ServiceUpdate": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ServiceWrite"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "object",
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          }
+        ]
       }
     }
   }
