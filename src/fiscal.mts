@@ -28,10 +28,18 @@ function search(ctx:HandlerContext,rows:JsonObject[]):HandlerResponse{
   const clauses=filter.trim().split(/\s/).filter(Boolean).join(' ').split(/ AND /i);
   if(clauses.length>4)return err(400,'INVALID_FILTER');
   for(const clause of clauses){
-   const match=/^\s*(?:(?:documents|receipts)\.)?(date|created_at|updated_at)\s*(>=|<=|>|<|=)\s*'([^']+)'\s*$/.exec(clause);
-   if(!match||!Number.isFinite(Date.parse(match[3])))return err(400,'INVALID_FILTER');
-   const [,field,op,value]=match,limit=Date.parse(value);
-   rows=rows.filter(row=>{const t=Date.parse(str(row[field]));switch(op){case '>':return t>limit;case '<':return t<limit;case '>=':return t>=limit;case '<=':return t<=limit;default:return t===limit}});
+   const match=/^(?:(?:documents|receipts)\.)?(date|created_at|updated_at)(::date)? *(>=|<=|>|<|=) *'([^']+)'(::date)?$/i.exec(clause.trim());
+   if(!match)return err(400,'INVALID_FILTER');
+   const [,rawField,leftCast,op,value,rightCast]=match,field=rawField.toLowerCase();
+   if((leftCast||rightCast)&&!dateOk(value))return err(400,'INVALID_FILTER');
+   const limit=Date.parse(value);
+   if(!Number.isFinite(limit))return err(400,'INVALID_FILTER');
+   rows=rows.filter(row=>{
+    const timestamp=Date.parse(str(row[field]));
+    if(!Number.isFinite(timestamp))return false;
+    const t=leftCast?Math.floor(timestamp/86400000)*86400000:timestamp;
+    switch(op){case '>':return t>limit;case '<':return t<limit;case '>=':return t>=limit;case '<=':return t<=limit;default:return t===limit}
+   });
   }
  }
  return page(ctx,rows);
@@ -83,7 +91,7 @@ const fiscal:Handler=(ctx):HandlerResponse=>{
    net+=lineNet;tax+=lineTax;lines.push({...line,id:crypto.randomUUID(),document_id:invoiceId,net_amount:lineNet/100,tax_amount:lineTax/100,tax_percentage:rate});
   }
   if(!lines.length)return err(422,'INVALID_LINE');
-  const finalized=body.finalize===1,stamp=now(),kind=str(body.document_type);
+  const finalized=body.finalize!==0,stamp=now(),kind=str(body.document_type);
   const number=invoices.find(scope).filter(r=>r.document_type===kind&&r.status===1).length+1;
   const remaining=kind==='FR'?0:net+tax;
   const row:JsonObject={...body,id:invoiceId,account,customer_id:customer?.id??null,customer_tax_registration_number:nif,customer_business_name:attrs.business_name??body.customer_business_name??null,status:finalized?1:0,document_no:finalized?kind+' SYN/'+number:null,created_at:stamp,updated_at:stamp,net_total:net/100,tax_payable:tax/100,gross_total:(net+tax)/100,pending_total:remaining/100,remaining_cents:remaining,lines};

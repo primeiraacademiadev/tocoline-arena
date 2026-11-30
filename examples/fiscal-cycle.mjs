@@ -26,7 +26,7 @@ async function commercial(path,body){
 const nif=String(randomInt(1,1000000000)).padStart(9,'0');
 const customer=(await commercial('/api/customers',{data:{type:'customers',attributes:{tax_registration_number:nif,business_name:'Synthetic customer'}}})).data.id;
 const invoices='/api/v1/commercial_sales_documents',receipts='/api/v1/commercial_sales_receipts',ref=randomUUID();
-const invoice=await commercial(invoices,{document_type:'FT',date:'2026-01-01',finalize:1,customer_id:customer,currency_iso_code:'EUR',vat_included_prices:false,external_reference:ref,lines:[{item_type:'Service',item_code:'S1',description:'Synthetic',quantity:2,unit_price:10,tax_code:'NOR',tax_percentage:23}]});
+const invoice=await commercial(invoices,{document_type:'FT',date:'2026-01-01',customer_id:customer,currency_iso_code:'EUR',vat_included_prices:false,external_reference:ref,lines:[{item_type:'Service',item_code:'S1',description:'Synthetic',quantity:2,unit_price:10,tax_code:'NOR',tax_percentage:23}]});
 assert.equal(invoice.gross_total,24.6);
 assert.equal(invoice.pending_total,24.6);
 for(const amount of [10,14.6])await commercial(receipts,{date:'2026-01-02',customer_id:customer,payment_mechanism:'TR',lines:[{receivable_type:'Document',receivable_id:invoice.id,received_value:amount}]});
