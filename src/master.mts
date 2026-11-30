@@ -14,14 +14,14 @@ export function unauthorized(ctx:HandlerContext):HandlerResponse{
  return {...error(401,'AUTH_INVALID_SESSION_ID'),headers:{'WWW-Authenticate':'Bearer'}};
 }
 const kinds:Record<string,string>={Customer:'customers',Address:'addresses',Product:'products',Service:'services',Country:'countries',TaxExemption:'tax_exemption_reasons'};
-const master:Handler=ctx=>{
+const master:Handler=(ctx):HandlerResponse=>{
  const session=authenticate(ctx);if(!session)return unauthorized(ctx);
  const {request,database,operationId}=ctx;
  const action=operationId.match(/^(list|create|get|update)(.+)$/);
  if(!action||!kinds[action[2]])return error(501,'NOT_IMPLEMENTED');
  const kind=kinds[action[2]],reference=kind==='countries'||kind==='tax_exemption_reasons',account=String(session.account);
  const collection=database.collection(kind);
- const scope=reference?{}:{account};
+ const scope:JsonObject=reference?{}:{account};
  const rows=()=>collection.find(scope);
  const find=(id:string)=>collection.findOne({...scope,id});
  if(action[1]==='list'){
