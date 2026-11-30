@@ -16,7 +16,7 @@ template:
   spec:
     containers:
       - name: tocoline-arena
-        image: ghcr.io/primeiraacademiadev/tocoline-arena:0.1.0@sha256:aee71724947a0522a50299671dc4426eebd938d88fd164c076bd67e9e2797f20
+        image: ghcr.io/primeiraacademiadev/tocoline-arena:0.1.1@sha256:99b128d3390ec725aae1caa74a6417607ac8fa9a2f791d99639efb2e3dbcbf9b
         ports:
           - name: simulation
             containerPort: 8080

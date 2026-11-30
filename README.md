@@ -4,10 +4,8 @@ Independent synthetic simulator of the TOConline provider API, powered by Virtua
 
 ## Quick start
 
-The command below references the published 0.1.0 image. The 0.1.1 corrective release is prepared in source; update the pinned digest after publication.
-
 ```sh
-docker run --rm --name tocoline-arena -p 127.0.0.1:3000:3000 -p 127.0.0.1:8080:8080 ghcr.io/primeiraacademiadev/tocoline-arena:0.1.0@sha256:aee71724947a0522a50299671dc4426eebd938d88fd164c076bd67e9e2797f20
+docker run --rm --name tocoline-arena -p 127.0.0.1:3000:3000 -p 127.0.0.1:8080:8080 ghcr.io/primeiraacademiadev/tocoline-arena:0.1.1@sha256:99b128d3390ec725aae1caa74a6417607ac8fa9a2f791d99639efb2e3dbcbf9b
 ```
 
 Management and console: http://127.0.0.1:3000. Provider simulation: http://127.0.0.1:8080. OAuth base: http://127.0.0.1:8080/oauth.
