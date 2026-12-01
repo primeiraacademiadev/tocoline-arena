@@ -56,6 +56,22 @@ test('MVP3: fiscal lifecycle, rejected allocations, queries, PDF and isolation',
   assert.equal((await req(a,receipts,receipt([line(first.id,0.01)]))).status,422);
   assert.equal((await ok(receipts+'?filter%5Bcustomer_id%5D='+c)).data.length,2);assert.equal((await ok(receipts+'/'+r1.id)).gross_total,15);
   assert.equal((await req(b,receipts+'/'+r1.id)).status,404);
+  // Fixed instants reproduce the independent consumer's TZ-01/TZ-02.
+  for(const [collection,path,id,prefix] of [['invoices',invoices,first.id,'documents'],['receipts',receipts,r1.id,'receipts']]){
+   for(const [day,stamp,wire] of [['2026-07-15','2026-07-15T10:30:00Z','2026-07-15 11:30:00'],['2026-01-15','2026-01-15T11:30:00Z','2026-01-15 11:30:00']]){
+    await sdk.update(host.id,collection,{id},{created_at:stamp,updated_at:stamp});
+    const result=await searchDate(path,prefix+".updated_at>'"+day+" 10:59:59'");
+    assert.ok(result.data.some(x=>x.id===id));
+    const read=await ok(path+'/'+id);assert.equal(read.created_at,wire);assert.equal(read.updated_at,wire);
+    assert.ok(result.data.some(x=>x.id===id&&x.updated_at===wire));
+   }
+   await sdk.update(host.id,collection,{id},{created_at:'2026-07-15T23:30:00Z',updated_at:'2026-07-15T23:30:00Z'});
+   assert.ok((await searchDate(path,prefix+".created_at::date='2026-07-16'::date")).data.some(x=>x.id===id));
+   assert.ok(!(await searchDate(path,prefix+".created_at::date='2026-07-15'")).data.some(x=>x.id===id));
+   assert.ok((await searchDate(path,prefix+".updated_at>'2026-07-15T23:00:00Z'")).data.some(x=>x.id===id));
+   assert.ok(!(await searchDate(path,prefix+".updated_at>'2026-07-16T00:00:00Z'")).data.some(x=>x.id===id));
+   assert.equal((await ok(path+'/'+id)).date,collection==='invoices'?'2026-01-01':'2026-01-02');
+  }
   for(const [id,type] of [[first.id,'Document'],[r1.id,'Receipt']]){
    const link=await ok('/api/url_for_print/'+id+'?filter%5Btype%5D='+type+'&filter%5Bcopies%5D=1');
    const url=new URL(link.data.attributes.url);assert.equal(url.origin,new URL(api).origin);

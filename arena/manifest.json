@@ -1,6 +1,6 @@
 {
   "name": "TOConline Arena",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "openapi": "openapi.yaml",
   "database": "database",
   "bindings": {

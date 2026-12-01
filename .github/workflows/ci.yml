@@ -37,6 +37,8 @@ jobs:
           npm view @virtual-api/client-sdk@0.1.1 dist.integrity
       - run: npm ls --depth=0
       - run: npm run build
+      - run: TZ=UTC node --test tests/temporal.test.mjs
+      - run: TZ=America/New_York node --test tests/temporal.test.mjs
       - name: Anonymous pull of published engine
         run: |
           export DOCKER_CONFIG=$(mktemp -d)
