@@ -31,7 +31,14 @@ jobs:
       - run: python tests/payloads.test.py
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run build
-      - run: docker build -t tocoline-arena:release .
+      - name: Build and verify Arena image provenance
+        run: |
+          set -euo pipefail
+          revision=$(git rev-parse HEAD)
+          docker build --label "org.opencontainers.image.revision=$revision" -t tocoline-arena:release .
+          test "$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' tocoline-arena:release)" = "$revision"
+          test "$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.source" }}' tocoline-arena:release)" = "https://github.com/primeiraacademiadev/tocoline-arena"
+          test "$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.version" }}' tocoline-arena:release)" = "$(node -p 'require("./package.json").version')"
       - name: Acceptance
         run: |
           set -euo pipefail
@@ -75,6 +82,9 @@ jobs:
             exit 1
           fi
           docker load -i arena-image.tar
+          test "$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' tocoline-arena:release)" = "$GITHUB_SHA"
+          test "$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.source" }}' tocoline-arena:release)" = "https://github.com/primeiraacademiadev/tocoline-arena"
+          test "$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.version" }}' tocoline-arena:release)" = "$version"
           docker tag tocoline-arena:release "$image:$version"
           docker push "$image:$version"
           docker buildx imagetools inspect "$image:$version"
