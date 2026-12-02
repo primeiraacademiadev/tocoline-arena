@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- ARENA-R1 (#17): interpret offsetless fiscal timestamp filters in Europe/Lisbon, preserve explicit offsets, apply Lisbon calendar-day casts and serialize fiscal timestamps as local wall time without offset. Internal UTC storage and date-only fields unchanged.
+- Deterministic winter/summer and DST regression tests; independent consumer retest pending.
+
 ## 0.1.1
 
 - ARENA-B1 (#13): finalize invoices by default when finalize is omitted; explicit drafts remain supported.

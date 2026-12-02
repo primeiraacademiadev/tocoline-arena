@@ -1,5 +1,6 @@
 import type {Handler,HandlerContext,HandlerResponse,Json,JsonObject} from '@virtual-api/arena-sdk';
 import {authenticate,unauthorized} from './master.mjs';
+import {validDay,localStamp,parseInstant,temporalValue} from './temporal.mjs';
 const obj=(v:Json|undefined):JsonObject=>v!==null&&typeof v==='object'&&!Array.isArray(v)?v:{};
 const arr=(v:Json|undefined):JsonObject[]=>Array.isArray(v)?v.map(obj):[];
 const str=(v:Json|undefined)=>typeof v==='string'||typeof v==='number'?String(v):'';
@@ -7,8 +8,16 @@ const cents=(v:number)=>Math.round((v+Number.EPSILON)*100);
 const amount=(v:Json|undefined)=>Number(v);
 const err=(status:number,code:string):HandlerResponse=>({status,body:{errors:[{code,status:String(status)}]}});
 const now=()=>new Date().toISOString();
-const dateOk=(v:Json|undefined)=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
-const publicRow=(row:JsonObject):JsonObject=>Object.fromEntries(Object.entries(row).filter(([k])=>k!=='account'&&k!=='remaining_cents'));
+const dateOk=(v:Json|undefined)=>typeof v==='string'&&validDay(v);
+const publicRow=(row:JsonObject):JsonObject=>{
+ const result:JsonObject=Object.fromEntries(Object.entries(row).filter(([k])=>k!=='account'&&k!=='remaining_cents'));
+ for(const field of ['created_at','updated_at']){
+  if(typeof result[field]!=='string')continue;
+  const ms=parseInstant(result[field]);
+  if(Number.isFinite(ms))result[field]=localStamp(ms);
+ }
+ return result;
+};
 function page(ctx:HandlerContext,rows:JsonObject[]):HandlerResponse{
  const q=ctx.request.query;
  const n=Number(q['page[number]']??1),size=Number(q['page[size]']??100);
@@ -32,12 +41,12 @@ function search(ctx:HandlerContext,rows:JsonObject[]):HandlerResponse{
    if(!match)return err(400,'INVALID_FILTER');
    const [,rawField,leftCast,op,value,rightCast]=match,field=rawField.toLowerCase();
    if((leftCast||rightCast)&&!dateOk(value))return err(400,'INVALID_FILTER');
-   const limit=Date.parse(value);
+   const calendar=Boolean(leftCast)||field==='date';
+   const limit=calendar?temporalValue(value,true,true):parseInstant(value);
    if(!Number.isFinite(limit))return err(400,'INVALID_FILTER');
    rows=rows.filter(row=>{
-    const timestamp=Date.parse(str(row[field]));
-    if(!Number.isFinite(timestamp))return false;
-    const t=leftCast?Math.floor(timestamp/86400000)*86400000:timestamp;
+    const t=temporalValue(str(row[field]),calendar,field==='date');
+    if(!Number.isFinite(t))return false;
     switch(op){case '>':return t>limit;case '<':return t<limit;case '>=':return t>=limit;case '<=':return t<=limit;default:return t===limit}
    });
   }
