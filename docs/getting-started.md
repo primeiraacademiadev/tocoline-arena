@@ -1,4 +1,4 @@
-# Getting started — 0.1.0
+# Getting started — 0.1.1
 
 Run the image using the [README](../README.md). Check GET /health on management port 3000. The examples use the default host and local HTTP only.
 
