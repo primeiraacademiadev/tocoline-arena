@@ -3,6 +3,11 @@
   "version": "0.1.2",
   "openapi": "openapi.yaml",
   "database": "database",
+  "persistence": {
+    "schemaVersion": 1,
+    "collections": ["customers", "addresses", "products", "services", "invoices", "receipts", "sequences"],
+    "validator": "functions/validate-state.mjs"
+  },
   "bindings": {
     "smoke": "functions/smoke.mjs",
     "authorize": "functions/oauth.mjs",

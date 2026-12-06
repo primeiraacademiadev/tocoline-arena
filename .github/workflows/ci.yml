@@ -39,15 +39,16 @@ jobs:
       - run: npm run build
       - run: TZ=UTC node --test tests/temporal.test.mjs
       - run: TZ=America/New_York node --test tests/temporal.test.mjs
-      - name: Anonymous pull of published engine
+      - name: Build candidate persistence engine
         run: |
-          export DOCKER_CONFIG=$(mktemp -d)
-          docker pull ghcr.io/primeiraacademiadev/virtual-api:0.1.1@sha256:7c762b9711b37f8cb01f84e645b704d4d774cc4b4af87127fb22b30383e6ac75
+          git clone https://github.com/primeiraacademiadev/virtual-api.git "$RUNNER_TEMP/virtual-api"
+          git -C "$RUNNER_TEMP/virtual-api" checkout --detach ce6fc670951d5c1c2a0d84f405d135f4692e3dcc
+          docker build -t virtual-api:persistence-ci "$RUNNER_TEMP/virtual-api"
       - name: Build and verify Arena image provenance
         run: |
           set -euo pipefail
           revision=$(git rev-parse HEAD)
-          docker build --label "org.opencontainers.image.revision=$revision" -t tocoline-arena:ci .
+          docker build --build-arg ENGINE_IMAGE=virtual-api:persistence-ci --label "org.opencontainers.image.revision=$revision" -t tocoline-arena:ci .
           test "$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' tocoline-arena:ci)" = "$revision"
           test "$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.source" }}' tocoline-arena:ci)" = "https://github.com/primeiraacademiadev/tocoline-arena"
           test "$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.version" }}' tocoline-arena:ci)" = "$(node -p 'require("./package.json").version')"

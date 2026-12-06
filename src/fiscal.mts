@@ -1,5 +1,6 @@
 import type {Handler,HandlerContext,HandlerResponse,Json,JsonObject} from '@virtual-api/arena-sdk';
 import {authenticate,unauthorized} from './master.mjs';
+import {nextNumber} from './sequences.mjs';
 import {validDay,localStamp,parseInstant,temporalValue} from './temporal.mjs';
 const obj=(v:Json|undefined):JsonObject=>v!==null&&typeof v==='object'&&!Array.isArray(v)?v:{};
 const arr=(v:Json|undefined):JsonObject[]=>Array.isArray(v)?v.map(obj):[];
@@ -101,7 +102,7 @@ const fiscal:Handler=(ctx):HandlerResponse=>{
   }
   if(!lines.length)return err(422,'INVALID_LINE');
   const finalized=body.finalize!==0,stamp=now(),kind=str(body.document_type);
-  const number=invoices.find(scope).filter(r=>r.document_type===kind&&r.status===1).length+1;
+  const number=finalized?nextNumber(db,account,kind):null;
   const remaining=kind==='FR'?0:net+tax;
   const row:JsonObject={...body,id:invoiceId,account,customer_id:customer?.id??null,customer_tax_registration_number:nif,customer_business_name:attrs.business_name??body.customer_business_name??null,status:finalized?1:0,document_no:finalized?kind+' SYN/'+number:null,created_at:stamp,updated_at:stamp,net_total:net/100,tax_payable:tax/100,gross_total:(net+tax)/100,pending_total:remaining/100,remaining_cents:remaining,lines};
   invoices.insert(row);return {status:200,body:publicRow(row)};
@@ -121,7 +122,7 @@ const fiscal:Handler=(ctx):HandlerResponse=>{
    if(!invoice||invoice.status!==1||invoice.customer_id!==str(body.customer_id)||value>Number(invoice.remaining_cents))return err(422,'INVALID_ALLOCATION');
    updates.push({id:key,remaining:Number(invoice.remaining_cents)-value});
   }
-  const stamp=now(),row:JsonObject={...body,id:crypto.randomUUID(),account,document_no:'RC SYN/'+(receipts.count(scope)+1),status:1,created_at:stamp,updated_at:stamp,gross_total:total/100,net_total:total/100,deleted:false,currency_iso_code:'EUR'};
+  const stamp=now(),row:JsonObject={...body,id:crypto.randomUUID(),account,document_no:'RC SYN/'+nextNumber(db,account,'RC'),status:1,created_at:stamp,updated_at:stamp,gross_total:total/100,net_total:total/100,deleted:false,currency_iso_code:'EUR'};
   // Validate every allocation before mutation. Roll back receipt and invoice changes on storage failure.
   const originals=updates.map(u=>invoices.findOne({...scope,id:u.id})!);
   try{
