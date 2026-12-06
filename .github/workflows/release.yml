@@ -50,6 +50,10 @@ jobs:
           done
           curl --fail --silent http://127.0.0.1:3000/health
           npm test
+      - name: Persistence continuity acceptance (disposable Docker volume)
+        run: |
+          docker tag tocoline-arena:release tocoline-arena:ci
+          node scripts/persistence-acceptance.mjs
       - run: docker save tocoline-arena:release -o arena-image.tar
       - uses: actions/upload-artifact@v4
         with:

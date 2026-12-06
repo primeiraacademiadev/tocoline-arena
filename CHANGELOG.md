@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0
+
+- Use the published Virtual API 0.2.0 engine, pinned by digest.
+- Opt-in manual and periodic full dumps for the Default Host with retention and fail-closed recovery. The default remains ephemeral.
+- Preserve fiscal and master-data identities, balances, relationships and document sequence high-water marks; reject incompatible or inconsistent state.
+- Keep OAuth sessions, print tickets, isolated hosts and runtime controls ephemeral.
+- Integrated Docker acceptance verifies manual and automatic saves, restart and container recreation, sequence continuity, isolation, retention and invalid-state readiness.
+
+Operational notes: unsaved changes can be lost. Migrating an existing scenario requires a separately verified export and sequence baseline before restarting it. Subscriber integration and UAT migration are not covered by this release. See [persistence](docs/persistence.md).
+
 ## 0.1.2
 
 - ARENA-R1 (#17): interpret offsetless fiscal timestamp filters in Europe/Lisbon, preserve explicit offsets, apply Lisbon calendar-day casts and serialize fiscal timestamps as local wall time without offset. Internal UTC storage and date-only fields unchanged.
