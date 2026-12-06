@@ -42,7 +42,7 @@ jobs:
       - name: Build candidate persistence engine
         run: |
           git clone https://github.com/primeiraacademiadev/virtual-api.git "$RUNNER_TEMP/virtual-api"
-          git -C "$RUNNER_TEMP/virtual-api" checkout --detach ce6fc670951d5c1c2a0d84f405d135f4692e3dcc
+          git -C "$RUNNER_TEMP/virtual-api" checkout --detach 97eee0a7996c62570cac513b20dd4d88de40a8f2
           docker build -t virtual-api:persistence-ci "$RUNNER_TEMP/virtual-api"
       - name: Build and verify Arena image provenance
         run: |
