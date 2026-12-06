@@ -8,7 +8,7 @@ const image='tocoline-arena:ci';
 const suffix=randomUUID();
 const volume='arena-persistence-'+suffix;
 const name='arena-persistence-'+suffix;
-const docker=(...args)=>execFileSync('docker',args,{encoding:'utf8',timeout:60000,stdio:['ignore','pipe','pipe']}).trim();
+const docker=(...args)=>execFileSync('/usr/bin/docker',args,{encoding:'utf8',timeout:60000,stdio:['ignore','pipe','pipe']}).trim();
 const remove=()=>{try{docker('rm','-f',name)}catch{/* already absent */}};
 let api,management;
 function port(internal){
@@ -50,7 +50,10 @@ async function ready(expected='READY'){
 }
 const login=async(account,client)=>{
  const headers=client?{'virtual-client':client}:{};
- const q=new URLSearchParams({client_id:'synthetic-'+account,redirect_uri:'http://example.invalid/callback',response_type:'code',scope:'commercial'});
+ const clientId='synthetic-'+account;
+ const fixture=await json(management,'/virtual-hosts/default/database/accounts/one?'+new URLSearchParams({filter:JSON.stringify({client_id:clientId})}));
+ assert.ok(fixture?.redirect_uri);
+ const q=new URLSearchParams({client_id:clientId,redirect_uri:fixture.redirect_uri,response_type:'code',scope:'commercial'});
  const auth=await call(api,'/oauth/auth?'+q,{headers});assert.equal(auth.status,302);
  const code=new URL(auth.headers.get('location')).searchParams.get('code');assert.ok(code);
  return json(api,'/oauth/token',{method:'POST',headers:{...headers,authorization:'Basic '+Buffer.from('synthetic-'+account+':synthetic-secret-'+account).toString('base64'),'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'authorization_code',code,scope:'commercial'})});
@@ -107,7 +110,7 @@ try{
  await commercial(isolated,'/api/customers',master('customers',{tax_registration_number:'000000099',business_name:'Isolated'}),client);
  assert.equal((await status()).dirty,true);
  await save();const saved=await latest();
- assert.deepEqual(Object.keys(saved.collections).sort(),['addresses','customers','invoices','products','receipts','sequences','services']);
+ assert.deepEqual(Object.keys(saved.collections).sort((a,b)=>a.localeCompare(b,'en')),['addresses','customers','invoices','products','receipts','sequences','services']);
  assert.equal(saved.collections.customers.length,2);
  assert.equal((await status()).dirty,false);
  assert.equal((await call(management,'/virtual-hosts/default/reset',{method:'POST'})).status,409);
