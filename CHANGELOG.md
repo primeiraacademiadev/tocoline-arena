@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1
+
+- Resolve invoice customers by account-scoped NIF, creating an inline customer if absent and preserving existing identities; allow subsequent receipt allocation (A1, #25).
+- Return effective catalog VAT and exemption attributes for products and services without rewriting persisted master data (A2, #25).
+- Use published Virtual API 0.2.1 pinned by digest, with improved Virtual Host navigation and correlated transaction/log views (#38 in Virtual API).
+- Add fiscal handler and HTTP regression coverage; retain existing scenario persistence schema and SDK compatibility.
+
+Operational notes: no migration, reset or historical document repair is part of this release. Preserve the existing volume and stateId; save and verify the current dump before upgrading. Existing persisted catalog attributes are not overwritten by new seed files. Subscriber UAT qualification remains separate. See [persistence](docs/persistence.md).
+
 ## 0.2.0
 
 - Use the published Virtual API 0.2.0 engine, pinned by digest.
