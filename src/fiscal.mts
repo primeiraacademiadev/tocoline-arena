@@ -85,11 +85,13 @@ const fiscal:Handler=(ctx):HandlerResponse=>{
  }
  if(op==='createInvoice'){
   if(!dateOk(body.date))return err(422,'INVALID_DATE');
-  const customer=body.customer_id!==undefined?customers.findOne({...scope,id:str(body.customer_id)}):customers.find(scope).find(r=>obj(r.attributes).tax_registration_number===body.customer_tax_registration_number);
+  const customer=body.customer_id!==undefined?customers.findOne({...scope,id:str(body.customer_id)}):customers.find(scope).find(r=>str(obj(r.attributes).tax_registration_number)===str(body.customer_tax_registration_number));
   if(body.customer_id!==undefined&&!customer)return err(422,'INVALID_CUSTOMER');
   const attrs=obj(customer?.attributes);
   const nif=str(attrs.tax_registration_number??body.customer_tax_registration_number);
   if(!/^\d{9}$/.test(nif))return err(422,'INVALID_CUSTOMER');
+  const name=body.customer_business_name;
+  if(!customer&&(typeof name!=='string'||!name.trim()))return err(422,'INVALID_CUSTOMER');
   const invoiceId=crypto.randomUUID(),lines:JsonObject[]=[];let net=0,tax=0;
   const rates:Record<string,number>={NOR:23,INT:13,RED:6,ISE:0};
   for(const line of arr(body.lines)){
@@ -103,9 +105,17 @@ const fiscal:Handler=(ctx):HandlerResponse=>{
   if(!lines.length)return err(422,'INVALID_LINE');
   const finalized=body.finalize!==0,stamp=now(),kind=str(body.document_type);
   const number=finalized?nextNumber(db,account,kind):null;
+  // Resolve inline details only after all request validation. Account-local NIF is the key.
+  const resolved:JsonObject=customer??{id:crypto.randomUUID(),account,attributes:{tax_registration_number:nif,business_name:str(name)}};
   const remaining=kind==='FR'?0:net+tax;
-  const row:JsonObject={...body,id:invoiceId,account,customer_id:customer?.id??null,customer_tax_registration_number:nif,customer_business_name:attrs.business_name??body.customer_business_name??null,status:finalized?1:0,document_no:finalized?kind+' SYN/'+number:null,created_at:stamp,updated_at:stamp,net_total:net/100,tax_payable:tax/100,gross_total:(net+tax)/100,pending_total:remaining/100,remaining_cents:remaining,lines};
-  invoices.insert(row);return {status:200,body:publicRow(row)};
+  const row:JsonObject={...body,id:invoiceId,account,customer_id:resolved.id,customer_tax_registration_number:nif,customer_business_name:attrs.business_name??body.customer_business_name??null,status:finalized?1:0,document_no:finalized?kind+' SYN/'+number:null,created_at:stamp,updated_at:stamp,net_total:net/100,tax_payable:tax/100,gross_total:(net+tax)/100,pending_total:remaining/100,remaining_cents:remaining,lines};
+  if(!customer)customers.insert(resolved);
+  try{invoices.insert(row)}catch(e){
+   // Best effort, as for receipt writes; sequence gaps remain permitted.
+   if(!customer&&!invoices.findOne({...scope,id:invoiceId}))customers.delete({...scope,id:resolved.id});
+   throw e;
+  }
+  return {status:200,body:publicRow(row)};
  }
  if(op==='createReceipt'){
   if(!dateOk(body.date)||!customers.findOne({...scope,id:str(body.customer_id)}))return err(422,'INVALID_RECEIPT');
