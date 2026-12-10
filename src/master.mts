@@ -1,7 +1,15 @@
 import type {Handler,HandlerContext,HandlerResponse,Json,JsonObject} from '@virtual-api/arena-sdk';
 const object=(v:Json|undefined):JsonObject=>v!==null&&typeof v==='object'&&!Array.isArray(v)?v:{};
 const error=(status:number,code:string):HandlerResponse=>({status,body:{errors:[{code,status:String(status)}]}});
-const resource=(kind:string,row:JsonObject):JsonObject=>({id:row.id,type:kind,attributes:object(row.attributes),...(row.relationships?{relationships:row.relationships}:{})});
+function resourceAttributes(kind:string,row:JsonObject):JsonObject{
+ const attrs=object(row.attributes);
+ if(kind!=='products'&&kind!=='services')return attrs;
+ // Project the effective fiscal attributes without mutating persisted catalog rows.
+ const code=attrs.applied_tax_code??attrs.tax_code??null;
+ const reason=code==='ISE'?(attrs.applied_tax_exemption_reason_id??attrs.tax_exemption_reason_id??null):null;
+ return {...attrs,applied_tax_code:code,applied_tax_exemption_reason_id:reason};
+}
+const resource=(kind:string,row:JsonObject):JsonObject=>({id:row.id,type:kind,attributes:resourceAttributes(kind,row),...(row.relationships?{relationships:row.relationships}:{})});
 const scalar=(v:unknown)=>typeof v==='string'||typeof v==='number'?String(v):'';
 export function authenticate(ctx:HandlerContext):JsonObject|null{
  const header=ctx.request.headers.authorization;
