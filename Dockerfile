@@ -2,5 +2,5 @@ FROM ghcr.io/primeiraacademiadev/virtual-api:0.2.1@sha256:119868e818fc1f75d34212
 COPY arena/ /arena/
 ENV ARENA_DIR=/arena
 LABEL org.opencontainers.image.source="https://github.com/primeiraacademiadev/tocoline-arena"
-LABEL org.opencontainers.image.version="0.2.1"
+LABEL org.opencontainers.image.version="0.2.2"
 USER node

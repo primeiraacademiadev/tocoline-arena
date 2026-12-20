@@ -6,6 +6,10 @@ Sequences are scoped by account, document type and series. Numbers allocated to 
 
 The persistence-capable Virtual API 0.2.1 engine is pinned by digest in the Dockerfile and pulled anonymously by CI. The existing 0.1.1 SDKs remain compatible with the handler and management operations used here; the persistence declaration is supplied as JSON. Do not deploy or reset an existing environment to migrate its state. Capturing the existing scenario and deriving verified sequence high-water marks are separate operator work.
 
+## Upgrade from Arena 0.2.1
+
+The 0.2.2 release changes handlers and the published contract only (JA011 on the v1 receipt listing, the JSON:API listing collections): persistence format 1, Arena schema 1, the same seven collections and the same engine digest. Follow the 0.2.1 procedure below: save and verify the dump, keep the volume, fixtures and restore configuration, never enable initialization for an existing scenario, verify readiness and restored identity, balances and sequences before admitting traffic, reauthorize ephemeral OAuth sessions.
+
 ## Upgrade from Arena 0.2.0
 
 The 0.2.1 release retains persistence format 1, Arena schema 1 and the same seven collections. Before replacing the image in an existing persistent installation, explicitly save the current state and verify the dump and its stateId, revision, document identities and sequence high-water marks. Keep the existing persistence volume, account fixtures and restore configuration; do not enable initialization for an existing scenario. After restart, verify readiness and restored identity, balances and sequences before admitting new test traffic. Reauthorize ephemeral OAuth sessions. Do not repair historical documents or overwrite persisted catalog records as part of this upgrade. Seed changes affect newly initialized scenarios, not restored collections.

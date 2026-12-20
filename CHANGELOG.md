@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.2
+
+- Model the production answers of the Subscriber qualification (2026-12-20): the v1 receipt listing with `filter[...]`/`page[...]` parameters answers 400 JA011; `filter[document_no]` on the v1 sales-document listing matches nothing (TocOnlineIntegration#1, #2).
+- Serve the documented JSON:API listing collections `GET /api/commercial_sales_receipts` and `GET /api/commercial_sales_documents` (filters by customer, number, temporal expressions and paging; no embedded lines).
+- Regression coverage for both (production-regression tests).
+- Same Virtual API 0.2.1 engine, pinned by digest. No persistence format, schema or collection change.
+
+Operational notes: TocOnlineIntegration with the collection-based searches requires this release; against 0.2.1 its receipt and number searches answer 422 (collection unavailable), never an empty result. The Subscriber qualification validator of this release requires the new capabilities; a 0.2.1 installation can only be validated in its compatibility mode, which never yields acceptance. Preserve the existing volume and stateId; save and verify the current dump before upgrading. See [persistence](docs/persistence.md).
+
 ## 0.2.1
 
 - Resolve invoice customers by account-scoped NIF, creating an inline customer if absent and preserving existing identities; allow subsequent receipt allocation (A1, #25).
