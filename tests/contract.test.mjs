@@ -12,6 +12,7 @@ const expected={
  '/api/v1/commercial_sales_documents':['get','post'], '/api/v1/commercial_sales_documents/{id}':['get'],
  '/api/commercial_sales_documents/{id}/lines':['get'], '/api/commercial_sales_document_lines':['get'],
  '/api/v1/commercial_sales_receipts':['get','post'], '/api/v1/commercial_sales_receipts/{id}':['get'],
+ '/api/commercial_sales_documents':['get'], '/api/commercial_sales_receipts':['get'],
  '/api/url_for_print/{id}':['get'], '/public-file/{token}':['get']
 };
 test('consumer route inventory and unique operation IDs',()=>{

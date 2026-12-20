@@ -19,6 +19,7 @@ const publicRow=(row:JsonObject):JsonObject=>{
  }
  return result;
 };
+const withoutLines=(row:JsonObject):JsonObject=>Object.fromEntries(Object.entries(row).filter(([k])=>k!=='lines'));
 function page(ctx:HandlerContext,rows:JsonObject[]):HandlerResponse{
  const q=ctx.request.query;
  const n=Number(q['page[number]']??1),size=Number(q['page[size]']??100);
@@ -72,8 +73,17 @@ const fiscal:Handler=(ctx):HandlerResponse=>{
  const session=authenticate(ctx);if(!session)return unauthorized(ctx);
  const account=String(session.account),scope={account},invoices=db.collection('invoices'),receipts=db.collection('receipts'),customers=db.collection('customers');
  const body=obj(req.body),id=req.params.id;
- if(op==='listInvoice')return search(ctx,invoices.find(scope));
- if(op==='listReceipt')return search(ctx,receipts.find(scope));
+ // Production (2026-12-20): filter[document_no] on the v1 listing answered 200 and no items for an
+ // existing number; the documented number search is the JSON:API collection.
+ if(op==='listInvoice')return req.query['filter[document_no]']!==undefined?page(ctx,[]):search(ctx,invoices.find(scope));
+ // Production (2026-12-20): the v1 receipt resource has no listing with parameters.
+ if(op==='listReceipt'){
+  if(Object.keys(req.query).some(k=>k==='filter'||k.startsWith('filter[')||k.startsWith('page[')))return {status:400,body:{errors:[{code:'JA011',status:'400',detail:'Erro de sistema JA011: pedido inválido. Por favor contacte o suporte técnico.'}]}};
+  return search(ctx,receipts.find(scope));
+ }
+ // JSON:API collections: the documented listings. Lines are their own resource, not embedded.
+ if(op==='listInvoiceCollection')return search(ctx,invoices.find(scope).map(withoutLines));
+ if(op==='listReceiptCollection')return search(ctx,receipts.find(scope).map(withoutLines));
  if(op==='getInvoice'||op==='getReceipt'){
   const row=(op==='getInvoice'?invoices:receipts).findOne({...scope,id});return row?{status:200,body:publicRow(row)}:err(404,'JA015');
  }

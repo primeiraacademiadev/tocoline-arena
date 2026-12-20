@@ -5,6 +5,8 @@ import {VirtualApiClient} from '@virtual-api/client-sdk';
 const sdk=new VirtualApiClient(process.env.MANAGEMENT_URL??'http://127.0.0.1:3000');
 const api=process.env.SIMULATION_URL??'http://127.0.0.1:8080';
 const invoices='/api/v1/commercial_sales_documents',receipts='/api/v1/commercial_sales_receipts';
+// Receipts are listed on the JSON:API collection (the v1 resource has no listing with parameters).
+const receiptList='/api/commercial_sales_receipts';
 test('MVP3: fiscal lifecycle, rejected allocations, queries, PDF and isolation',{timeout:45000},async()=>{
  const host=await sdk.createHost({name:'fiscal-'+randomUUID(),ttlSeconds:120}),client=randomUUID();
  try{
@@ -50,19 +52,19 @@ test('MVP3: fiscal lifecycle, rejected allocations, queries, PDF and isolation',
   }
   assert.deepEqual((await ok(receipts)).data,[]);
   const r1=await ok(receipts,receipt([line(first.id,10),line(second.id,5)]));assert.equal(r1.gross_total,15);
-  assert.ok((await searchDate(receipts,"receipts.created_at::date='"+r1.created_at.slice(0,10)+"'")).data.some(x=>x.id===r1.id));
+  assert.ok((await searchDate(receiptList,"receipts.created_at::date='"+r1.created_at.slice(0,10)+"'")).data.some(x=>x.id===r1.id));
   assert.equal((await ok(invoices+'/'+first.id)).pending_total,14.6);assert.equal((await ok(invoices+'/'+second.id)).pending_total,19.6);
   await ok(receipts,receipt([line(first.id,14.6)]));assert.equal((await ok(invoices+'/'+first.id)).pending_total,0);
   assert.equal((await req(a,receipts,receipt([line(first.id,0.01)]))).status,422);
-  assert.equal((await ok(receipts+'?filter%5Bcustomer_id%5D='+c)).data.length,2);assert.equal((await ok(receipts+'/'+r1.id)).gross_total,15);
+  assert.equal((await ok(receiptList+'?filter%5Bcustomer_id%5D='+c)).data.length,2);assert.equal((await ok(receipts+'/'+r1.id)).gross_total,15);
   assert.equal((await req(b,receipts+'/'+r1.id)).status,404);
   // Fixed instants reproduce the independent consumer's TZ-01/TZ-02.
-  for(const [collection,path,id,prefix] of [['invoices',invoices,first.id,'documents'],['receipts',receipts,r1.id,'receipts']]){
+  for(const [collection,path,id,prefix,readPath] of [['invoices',invoices,first.id,'documents',invoices],['receipts',receiptList,r1.id,'receipts',receipts]]){
    for(const [day,stamp,wire] of [['2026-07-15','2026-07-15T10:30:00Z','2026-07-15 11:30:00'],['2026-01-15','2026-01-15T11:30:00Z','2026-01-15 11:30:00']]){
     await sdk.update(host.id,collection,{id},{created_at:stamp,updated_at:stamp});
     const result=await searchDate(path,prefix+".updated_at>'"+day+" 10:59:59'");
     assert.ok(result.data.some(x=>x.id===id));
-    const read=await ok(path+'/'+id);assert.equal(read.created_at,wire);assert.equal(read.updated_at,wire);
+    const read=await ok(readPath+'/'+id);assert.equal(read.created_at,wire);assert.equal(read.updated_at,wire);
     assert.ok(result.data.some(x=>x.id===id&&x.updated_at===wire));
    }
    await sdk.update(host.id,collection,{id},{created_at:'2026-07-15T23:30:00Z',updated_at:'2026-07-15T23:30:00Z'});
@@ -70,7 +72,7 @@ test('MVP3: fiscal lifecycle, rejected allocations, queries, PDF and isolation',
    assert.ok(!(await searchDate(path,prefix+".created_at::date='2026-07-15'")).data.some(x=>x.id===id));
    assert.ok((await searchDate(path,prefix+".updated_at>'2026-07-15T23:00:00Z'")).data.some(x=>x.id===id));
    assert.ok(!(await searchDate(path,prefix+".updated_at>'2026-07-16T00:00:00Z'")).data.some(x=>x.id===id));
-   assert.equal((await ok(path+'/'+id)).date,collection==='invoices'?'2026-01-01':'2026-01-02');
+   assert.equal((await ok(readPath+'/'+id)).date,collection==='invoices'?'2026-01-01':'2026-01-02');
   }
   for(const [id,type] of [[first.id,'Document'],[r1.id,'Receipt']]){
    const link=await ok('/api/url_for_print/'+id+'?filter%5Btype%5D='+type+'&filter%5Bcopies%5D=1');
