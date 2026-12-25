@@ -99,6 +99,18 @@ try{
  assert.equal(receipt.document_no,'RC SYN/1');assert.equal(draft.document_no,null);
  const partiallyPaid=await commercial(a,invoices+'/'+invoice.id);
  assert.equal(partiallyPaid.pending_total,14.6);
+ // Control path (Management API Explorer, client associated only for the request): a synthetic
+ // external document in the persisted Default Host. It takes the account's next number, is saved
+ // and restored like any other document, and leaves the consumer's OAuth session working.
+ const controlClient=randomUUID(),controlRef='CTRL:'+randomUUID();
+ const hostPath='/virtual-hosts/default';
+ assert.equal((await call(management,hostPath+'/clients',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({clientId:controlClient})})).status,204);
+ const explored=await json(management,hostPath+'/explore',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({clientId:controlClient,operationId:'createSyntheticSalesDocument',params:{account:'company-a'},body:{document_type:'FT',date:'2026-01-01',vat_included_prices:false,external_reference:controlRef,customer_tax_registration_number:'000000001',customer_business_name:'Synthetic A',lines:[{item_type:'Service',item_code:'S1',description:'Synthetic',quantity:1,unit_price:10,tax_code:'NOR',tax_percentage:23}]}})});
+ assert.equal(explored.status,200,explored.bodyText);
+ const synthetic=JSON.parse(explored.bodyText);
+ assert.equal(synthetic.document_no,'FT SYN/2');assert.equal(synthetic.customer_id,customer.id,'existing customer resolved by NIF');
+ assert.equal((await call(management,hostPath+'/clients/'+controlClient,{method:'DELETE'})).status,204);
+ assert.equal((await request(a,invoices+'/'+invoice.id)).status,200,'consumer session unaffected');
  const printLink=await commercial(a,'/api/url_for_print/'+invoice.id+'?'+new URLSearchParams({'filter[type]':'Document','filter[copies]':'1'}));
  const printPath=new URL(printLink.data.attributes.url).pathname;
  assert.equal((await call(api,printPath)).status,200);
@@ -128,6 +140,7 @@ try{
  assert.deepEqual(await commercial(a2,invoices+'/'+invoice.id),partiallyPaid);
  assert.deepEqual(await commercial(a2,receipts+'/'+receipt.id),receipt);
  assert.deepEqual(await commercial(a2,invoices+'/'+draft.id),draft);
+ assert.deepEqual(await commercial(a2,invoices+'/'+synthetic.id),synthetic,'synthetic document restored');
  const found=await commercial(a2,invoices+'?'+new URLSearchParams({'filter[external_reference]':ref}));
  assert.equal(found.data.length,1);assert.equal(found.data[0].id,invoice.id);
  assert.equal((await commercial(a2,'/api/customers/'+customer.id)).data.relationships.main_address.data.id,address.id);
@@ -136,7 +149,7 @@ try{
  assert.equal((await request(b2,invoices+'/'+invoice.id)).status,404);
  assert.deepEqual(await commercial(b2,invoices+'/'+invoiceB.id),invoiceB);
  const next=await commercial(a2,invoices,invoicePayload(customer.id,randomUUID()));
- assert.equal(next.document_no,'FT SYN/2');assert.notEqual(next.id,invoice.id);
+ assert.equal(next.document_no,'FT SYN/3');assert.notEqual(next.id,invoice.id);
  assert.notEqual(next.lines[0].id,invoice.lines[0].id);
  const nextReceipt=await commercial(a2,receipts,receiptPayload(customer.id,invoice.id,14.6));
  assert.equal(nextReceipt.document_no,'RC SYN/2');assert.notEqual(nextReceipt.id,receipt.id);
@@ -150,7 +163,7 @@ try{
  remove();start('auto','false');await ready();await recovered(saved2);
  const a3=await login('a');
  const autoInvoice=await commercial(a3,invoices,invoicePayload(customer.id,randomUUID()));
- assert.equal(autoInvoice.document_no,'FT SYN/3');
+ assert.equal(autoInvoice.document_no,'FT SYN/4');
  const automatic=await eventually(async()=>{
   const d=await latest();return d.collections.invoices.some(x=>x.id===autoInvoice.id)?d:false;
  },'auto save');

@@ -28,3 +28,54 @@ test('Explorer creates a synthetic document idempotently; the provider listener 
   assert.equal(unknown.status,409);
  }finally{await sdk.removeHost(host.id)}
 });
+
+// As the E2E harness does it: a client associated with the Default Host only for the request, then
+// detached. The consumer's OAuth session, the shared numbering and the other documents must be
+// unaffected; the provider listener refuses the route and writes nothing.
+const login=async account=>{
+ const [fixture]=await sdk.find('default','accounts',{id:account});assert.ok(fixture?.redirect_uri);
+ const q=new URLSearchParams({client_id:fixture.client_id,redirect_uri:fixture.redirect_uri,response_type:'code',scope:'commercial'});
+ const auth=await fetch(api+'/oauth/auth?'+q,{redirect:'manual',signal:AbortSignal.timeout(10000)});assert.equal(auth.status,302);
+ const code=new URL(auth.headers.get('location')).searchParams.get('code');assert.ok(code);
+ const token=await fetch(api+'/oauth/token',{method:'POST',headers:{authorization:'Basic '+Buffer.from(fixture.client_id+':'+fixture.client_secret).toString('base64'),'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'authorization_code',code,scope:'commercial'}),signal:AbortSignal.timeout(10000)});
+ assert.equal(token.status,200);return (await token.json()).access_token;
+};
+const invoices='/api/v1/commercial_sales_documents';
+const consumer=(token,body)=>fetch(api+invoices,{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/vnd.api+json'},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});
+const sequence=no=>Number(/^FT SYN\/(\d+)$/.exec(no)?.[1]);
+
+test('Default Host: the control route preserves OAuth sessions, numbering and the other documents',{timeout:45000},async()=>{
+ const token=await login('company-a');
+ const before=await consumer(token,body('SUB:'+randomUUID()));assert.equal(before.status,200);
+ const previous=await before.json();
+ const snapshot=await sdk.find('default','invoices');
+ const sessions=await sdk.find('default','sessions');
+ const client=randomUUID(),reference='CTRL:'+randomUUID();
+ await sdk.associate('default',client);
+ let synthetic;
+ try{
+  const explore=()=>sdk.explore('default',{clientId:client,operationId:'createSyntheticSalesDocument',params:{account:'company-a'},body:body(reference)});
+  const first=await explore();assert.equal(first.status,200,first.bodyText);synthetic=JSON.parse(first.bodyText);
+  const again=await explore();assert.equal(again.status,200);assert.equal(JSON.parse(again.bodyText).id,synthetic.id);
+ }finally{await sdk.detach('default',client)}
+ // One sequence per account and document type: the synthetic document takes the next number and
+ // the consumer continues after it.
+ assert.equal(sequence(synthetic.document_no),sequence(previous.document_no)+1);
+ const after=await consumer(token,body('SUB:'+randomUUID()));assert.equal(after.status,200,'the existing OAuth session still works');
+ assert.equal(sequence((await after.json()).document_no),sequence(synthetic.document_no)+1);
+ const listed=await fetch(api+invoices+'?'+new URLSearchParams({'filter[external_reference]':reference}),{headers:{authorization:'Bearer '+token},signal:AbortSignal.timeout(10000)});
+ assert.equal(listed.status,200);const found=(await listed.json()).data;assert.equal(found.length,1);assert.equal(found[0].id,synthetic.id);
+ // Every document that existed is unchanged; exactly one synthetic document was added.
+ const current=await sdk.find('default','invoices');
+ for(const row of snapshot)assert.deepEqual(current.find(r=>r.id===row.id),row);
+ assert.equal(current.filter(r=>r.external_reference===reference).length,1);
+ // Sessions are untouched by the control path (no session created, none revoked).
+ const nowSessions=await sdk.find('default','sessions');
+ for(const row of sessions)assert.ok(nowSessions.some(s=>s.access_token===row.access_token),'session preserved');
+ assert.equal(nowSessions.length,sessions.length);
+ // The provider listener without association: refused, and nothing written.
+ const count=(await sdk.find('default','invoices')).length;
+ const refused=await fetch(api+'/__arena/accounts/company-a/sales-documents',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify(body('CTRL:'+randomUUID())),signal:AbortSignal.timeout(10000)});
+ assert.equal(refused.status,403);assert.equal((await refused.json()).errors[0].code,'ARENA_CONTROL_PATH_ONLY');
+ assert.equal((await sdk.find('default','invoices')).length,count);
+});
