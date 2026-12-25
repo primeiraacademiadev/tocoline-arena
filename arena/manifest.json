@@ -1,6 +1,6 @@
 {
   "name": "TOConline Arena",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "openapi": "openapi.yaml",
   "database": "database",
   "persistence": {
@@ -41,6 +41,7 @@
     "getInvoiceLines": "functions/fiscal.mjs",
     "listInvoiceLines": "functions/fiscal.mjs",
     "printLink": "functions/fiscal.mjs",
-    "downloadPdf": "functions/fiscal.mjs"
+    "downloadPdf": "functions/fiscal.mjs",
+    "createSyntheticSalesDocument": "functions/fiscal.mjs"
   }
 }

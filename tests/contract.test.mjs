@@ -48,7 +48,19 @@ test('consumer fiscal request contract and nullable response fields',()=>{
  assert.ok(spec.paths['/api/v1/commercial_sales_documents'].post.responses['422']);
 });
 
-test('runtime contract matches provider contract apart from synthetic smoke route',()=>{
+test('runtime contract matches provider contract apart from the synthetic /__arena routes',()=>{
  const runtime=JSON.parse(readFileSync(new URL('../arena/openapi.yaml',import.meta.url),'utf8'));
- assert.ok(runtime.paths['/__arena/smoke']);delete runtime.paths['/__arena/smoke'];assert.deepEqual(runtime,spec);
+ const synthetic=Object.keys(runtime.paths).filter(path=>path.startsWith('/__arena/')).sort();
+ assert.deepEqual(synthetic,['/__arena/accounts/{account}/sales-documents','/__arena/smoke']);
+ for(const path of synthetic)delete runtime.paths[path];
+ assert.deepEqual(runtime,spec);
+});
+test('control route: no provider security, same document shape as createInvoice',()=>{
+ const runtime=JSON.parse(readFileSync(new URL('../arena/openapi.yaml',import.meta.url),'utf8'));
+ const control=runtime.paths['/__arena/accounts/{account}/sales-documents'].post;
+ const provider=runtime.paths['/api/v1/commercial_sales_documents'].post;
+ assert.equal(control.operationId,'createSyntheticSalesDocument');assert.deepEqual(control.security,[]);
+ assert.ok(control.parameters.some(p=>p.name==='account'&&p.in==='path'&&p.required));
+ assert.deepEqual(control.requestBody.content['application/json'],provider.requestBody.content['application/json']);
+ assert.deepEqual(control.responses['200'],provider.responses['200']);
 });

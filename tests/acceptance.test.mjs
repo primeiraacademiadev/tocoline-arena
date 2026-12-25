@@ -34,10 +34,10 @@ test('published image and SDKs: independent Arena, parallel isolated state, inje
  assert.deepEqual(await sdk.find('default','markers'),[]);
 });
 
-test('published engine loads all provider operations plus the independent smoke route',async()=>{
+test('published engine loads all provider operations plus the synthetic smoke and control routes',async()=>{
  const response=await fetch((process.env.MANAGEMENT_URL??'http://127.0.0.1:3000')+'/endpoints');
  assert.equal(response.status,200);const endpoints=await response.json();
  const contract=JSON.parse(await readFile(new URL('../contracts/toconline.openapi.json',import.meta.url),'utf8'));
  const expected=Object.values(contract.paths).flatMap(p=>Object.values(p).map(o=>o.operationId));
- assert.equal(endpoints.length,expected.length+1);for(const id of [...expected,'smoke'])assert.ok(endpoints.some(e=>e.id===id),id);
+ assert.equal(endpoints.length,expected.length+2);for(const id of [...expected,'smoke','createSyntheticSalesDocument'])assert.ok(endpoints.some(e=>e.id===id),id);
 });

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.3
+
+- Add the simulator control operation `createSyntheticSalesDocument` (`POST /__arena/accounts/{account}/sales-documents`, synthetic route outside the provider contract). It creates a sales document as if a person had issued it directly in the provider, for a named synthetic account. It uses the same validation, inline customer resolution, `SYN` numbering and persistence as `createInvoice`, without OAuth.
+- The operation is reachable only with an associated virtual client, which only the Management API can create (Explorer or explicit association). Default Host consumers without `virtual-client` (the TocOnlineIntegration) get 403 `ARENA_CONTROL_PATH_ONLY`; the engine refuses unassociated clients with 409/410.
+- It is idempotent by `external_reference` within the account (required, 422 when empty): a retry returns the existing document. An already ambiguous reference answers 409, and nothing is written.
+- Handler, contract and HTTP (Explorer) coverage. The provider contract is unchanged.
+- Same Virtual API 0.2.1 engine, pinned by digest. No persistence format, schema or collection change; OAuth sessions are untouched.
+
+Operational notes: the E2E harness (J-FPE-B) uses this operation through the Management API, so it needs no provider credentials. Upgrade like 0.2.2: preserve the existing volume and stateId; save and verify the current dump before upgrading. See [persistence](docs/persistence.md) and [operations](docs/operations.md).
+
 ## 0.2.2
 
 - Model the production answers of the Subscriber qualification (2026-12-20): the v1 receipt listing with `filter[...]`/`page[...]` parameters answers 400 JA011; `filter[document_no]` on the v1 sales-document listing matches nothing (TocOnlineIntegration#1, #2).

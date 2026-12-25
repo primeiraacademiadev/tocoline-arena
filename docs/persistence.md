@@ -8,7 +8,7 @@ The persistence-capable Virtual API 0.2.1 engine is pinned by digest in the Dock
 
 ## Upgrade from Arena 0.2.1
 
-The 0.2.2 release changes handlers and the published contract only (JA011 on the v1 receipt listing, the JSON:API listing collections): persistence format 1, Arena schema 1, the same seven collections and the same engine digest. Follow the 0.2.1 procedure below: save and verify the dump, keep the volume, fixtures and restore configuration, never enable initialization for an existing scenario, verify readiness and restored identity, balances and sequences before admitting traffic, reauthorize ephemeral OAuth sessions.
+The 0.2.3 release adds the synthetic control operation only (handlers and runtime contract): persistence format 1, Arena schema 1, the same seven collections and engine digest; follow the same procedure as 0.2.2. The 0.2.2 release changes handlers and the published contract only (JA011 on the v1 receipt listing, the JSON:API listing collections): persistence format 1, Arena schema 1, the same seven collections and the same engine digest. Follow the 0.2.1 procedure below: save and verify the dump, keep the volume, fixtures and restore configuration, never enable initialization for an existing scenario, verify readiness and restored identity, balances and sequences before admitting traffic, reauthorize ephemeral OAuth sessions.
 
 ## Upgrade from Arena 0.2.0
 

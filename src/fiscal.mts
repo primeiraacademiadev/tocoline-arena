@@ -70,8 +70,23 @@ const fiscal:Handler=(ctx):HandlerResponse=>{
   if(!ticket||Number(ticket.expires_at)<=Date.now())return err(404,'PRINT_NOT_FOUND');
   return {status:200,headers:{'content-type':'application/pdf'},body:pdf()};
  }
- const session=authenticate(ctx);if(!session)return unauthorized(ctx);
- const account=String(session.account),scope={account},invoices=db.collection('invoices'),receipts=db.collection('receipts'),customers=db.collection('customers');
+ // Control path (simulator management, never the provider consumer): a synthetic sales document
+ // created "by hand in the provider" for a test. It reaches the handler only with an associated
+ // virtual client, which only the Management API can create (Explorer or explicit association);
+ // Default Host consumers send no virtual-client, so for them it does not exist. No OAuth: the
+ // account is named explicitly. Validation, numbering and persistence are those of createInvoice.
+ const control=op==='createSyntheticSalesDocument';
+ let account:string;
+ if(control){
+  if(!ctx.client.virtualClient)return err(403,'ARENA_CONTROL_PATH_ONLY');
+  const target=db.collection('accounts').findOne({id:str(req.params.account)});
+  if(!target)return err(404,'JA015');
+  account=String(target.id);
+ }else{
+  const session=authenticate(ctx);if(!session)return unauthorized(ctx);
+  account=String(session.account);
+ }
+ const scope={account},invoices=db.collection('invoices'),receipts=db.collection('receipts'),customers=db.collection('customers');
  const body=obj(req.body),id=req.params.id;
  // Production (2026-12-20): filter[document_no] on the v1 listing answered 200 and no items for an
  // existing number; the documented number search is the JSON:API collection.
@@ -93,7 +108,16 @@ const fiscal:Handler=(ctx):HandlerResponse=>{
   if(op==='getInvoiceLines'&&!docs.length)return err(404,'JA015');
   return page(ctx,docs.flatMap(r=>arr(r.lines)));
  }
- if(op==='createInvoice'){
+ if(op==='createInvoice'||control){
+  if(control){
+   // Idempotent by the caller's external reference within the account: a retry after an
+   // ambiguous answer returns the document already created, never a second one.
+   const reference=str(body.external_reference);
+   if(!reference.trim())return err(422,'EXTERNAL_REFERENCE_REQUIRED');
+   const existing=invoices.find(scope).filter(r=>str(r.external_reference)===reference);
+   if(existing.length>1)return err(409,'EXTERNAL_REFERENCE_AMBIGUOUS');
+   if(existing.length===1)return {status:200,body:publicRow(existing[0])};
+  }
   if(!dateOk(body.date))return err(422,'INVALID_DATE');
   const customer=body.customer_id!==undefined?customers.findOne({...scope,id:str(body.customer_id)}):customers.find(scope).find(r=>str(obj(r.attributes).tax_registration_number)===str(body.customer_tax_registration_number));
   if(body.customer_id!==undefined&&!customer)return err(422,'INVALID_CUSTOMER');

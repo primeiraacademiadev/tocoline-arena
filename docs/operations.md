@@ -19,6 +19,27 @@ curl -X POST http://127.0.0.1:3000/hooks -H 'Content-Type: application/json' \
 
 For latency use DELAY with delayMs; for an ambiguous write use AFTER DROP, which does not roll back the write. Use BEFORE RESPONSE with 401 and an explicit WWW-Authenticate: Bearer header to test safe retry; omit the challenge for the alternative case. Inspect the journal and search by invoice external reference before retrying ambiguous writes. Rules are host-scoped, one rule per phase. Remove unused rules by ID.
 
+## Synthetic external documents (control path)
+
+Since 0.2.3 a test harness can create a sales document "issued directly in the provider" for a
+synthetic account without its OAuth credentials, through the Management API Explorer:
+
+```sh
+curl -X POST http://127.0.0.1:3000/virtual-hosts/default/clients -H 'Content-Type: application/json' -d '{"clientId":"<uuid>"}'
+curl -X POST http://127.0.0.1:3000/virtual-hosts/default/explore -H 'Content-Type: application/json' \
+  -d '{"clientId":"<uuid>","operationId":"createSyntheticSalesDocument","params":{"account":"company-a"},"body":{"document_type":"FT","date":"2026-12-03","external_reference":"TEST:1","customer_tax_registration_number":"599000001","customer_business_name":"Synthetic","lines":[{"item_type":"Service","item_code":"S1","quantity":1,"unit_price":10,"tax_code":"NOR"}]}}'
+curl -X DELETE http://127.0.0.1:3000/virtual-hosts/default/clients/<uuid>
+```
+
+- The body is the `createInvoice` body. Validation, numbering (`FT SYN/n`, shared with consumer
+  emissions), inline customers and persistence are the same.
+- `external_reference` is required. Repeating it returns the existing document, so retries are
+  safe. A reference already used twice in the account answers 409.
+- Without an associated virtual client the route answers 403: Default Host consumers never reach
+  it. Keep the management port private; it is the only way to associate clients.
+- Documents are fiscal-looking test data in a shared scenario: each run uses its own synthetic
+  customer NIF and reference. Never reset the shared host to remove them.
+
 Database-only reset restores the host's creation baseline and retains hooks and associations. Host reset restores startup seeds, removes scoped hooks/interceptions and cancels active requests. Both can invalidate consumer tokens and provider IDs. Coordinate with all consumers of Default Host; never reset a shared environment casually.
 
 | Symptom | Diagnosis |
