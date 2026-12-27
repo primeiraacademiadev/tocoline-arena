@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Align with the read-only production probes of 2026-12-27 (V4). The filter expression is applied only between double quotes; a bare expression answers 400 JA011 (was applied). Error code for refused expressions: JA011 with `source.parameter` (was `INVALID_FILTER`).
+- The expression grammar adds text and number equality, IN and BETWEEN on key fields, `''` escaping and up to eight AND conditions, besides the existing temporal comparisons. OR and `::text` are still refused.
+- The JSON:API receipt collection refuses `filter[customer_id]` with 400 JA011, as in production; the customer is filtered with `"receipts.customer_id='…'"` (TocOnlineIntegration#1).
+- `filter[document_no]` on the v1 sales-document listing is applied (production found an existing number on 2026-12-27). The empty answer of 2026-12-20 (V3) is no longer reproduced: it remains unexplained.
+- Presented status: a finalized document with nothing pending (every FR, every fully paid FT) reads 3; receipts no longer carry `status` (`deleted` marks voiding). The stored status is unchanged (0/1), so persisted state, dumps and `validate-state` stay compatible.
+- Offline coverage (`tests/filter-expression.test.mjs`); `mvp3` and `production-regression` updated to V4 (platform tests, not run in this change).
+
+Consumer note: TocOnlineIntegration releases before this change send bare expressions and `filter[customer_id]` on the receipt collection; against this Arena their temporal and NIF receipt searches answer 400. Upgrade both together.
+
 ## 0.2.3
 
 - Add the simulator control operation `createSyntheticSalesDocument` (`POST /__arena/accounts/{account}/sales-documents`, synthetic route outside the provider contract). It creates a sales document as if a person had issued it directly in the provider, for a named synthetic account. It uses the same validation, inline customer resolution, `SYN` numbering and persistence as `createInvoice`, without OAuth.

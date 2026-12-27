@@ -2977,7 +2977,7 @@
         "operationId": "listInvoice",
         "summary": "listInvoice",
         "x-evidence": "B",
-        "description": "Restricted temporal expressions including optional ::date casts; offsetless timestamps and calendar casts use Europe/Lisbon. Unsupported expressions return 400. Provider fidelity remains provisional. Production (2026-12-20): filter[document_no] on this v1 listing answered 200 with no items for an existing number; it matches nothing here. Search by number on /api/commercial_sales_documents.",
+        "description": "The filter expression is applied only between double quotes (filter=\"documents.date>'2026-11-01'::date\"); bare, it answers 400 JA011 (production probes 2026-12-27). Inside the quotes: text and number equality and IN on key fields (id, document_no, document_type, customer_id, customer_tax_registration_number, external_reference, status, standalone, deleted), '' escaping a quote, comparisons and BETWEEN on date/created_at/updated_at with optional ::date casts, joined by AND; offsetless timestamps and calendar casts use Europe/Lisbon. Anything else answers 400 JA011. filter[document_no] is applied on this v1 listing (found an existing number on 2026-12-27; the empty answer of 2026-12-20 is not reproduced). Presented status: 0 draft, 1 finalized with something pending, 3 finalized and settled (FR, paid FT).",
         "parameters": [
           {
             "name": "page[number]",
@@ -3917,7 +3917,7 @@
         "operationId": "listInvoiceCollection",
         "summary": "listInvoiceCollection",
         "x-evidence": "A",
-        "description": "JSON:API sales-document collection. The official documentation filters it by filter[document_no] (to find the id a receipt line needs). Same filters, temporal expressions and paging as the v1 listing; lines are not embedded.",
+        "description": "JSON:API sales-document collection. The official documentation filters it by filter[document_no] (to find the id a receipt line needs). Same filters, quoted filter expressions and paging as the v1 listing; lines are not embedded. Presented status 3 for settled documents.",
         "parameters": [
           {
             "name": "page[number]",
@@ -4096,7 +4096,7 @@
         "operationId": "listReceiptCollection",
         "summary": "listReceiptCollection",
         "x-evidence": "A",
-        "description": "JSON:API receipt collection: the only receipt listing in the official documentation (GET /api/commercial_sales_receipts?filter[document_no]=...). filter[customer_id], filter[document_no], temporal expressions and paging; receipt lines are their own resource and are not embedded.",
+        "description": "JSON:API receipt collection: the only receipt listing in the official documentation (GET /api/commercial_sales_receipts?filter[document_no]=...). filter[document_no], quoted filter expressions (the customer as \"receipts.customer_id='…'\") and paging. filter[customer_id] is refused with 400 JA011, as in production (2026-12-27). Receipts carry no status; deleted: true marks a voided receipt. Receipt lines are their own resource and are not embedded.",
         "parameters": [
           {
             "name": "page[number]",

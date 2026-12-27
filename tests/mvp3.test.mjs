@@ -27,21 +27,27 @@ test('MVP3: fiscal lifecycle, rejected allocations, queries, PDF and isolation',
   const first=await ok(invoices,payload),second=await ok(invoices,{...payload,finalize:1,external_reference:'second'}),draft=await ok(invoices,{...payload,finalize:0});
   assert.equal(first.gross_total,24.6);assert.equal(first.net_total,20);assert.equal(first.tax_payable,4.6);assert.equal(first.pending_total,24.6);assert.equal(first.status,1);assert.ok(first.document_no);assert.equal(second.status,1);assert.equal(draft.status,0);assert.equal(draft.document_no,null);
   const inc=await ok(invoices,{...payload,vat_included_prices:true,lines:[{...payload.lines[0],quantity:1,unit_price:12.3}]});assert.equal(inc.net_total,10);assert.equal(inc.gross_total,12.3);
-  const fr=await ok(invoices,{...payload,document_type:'FR'});assert.equal(fr.pending_total,0);
+  const fr=await ok(invoices,{...payload,document_type:'FR'});assert.equal(fr.pending_total,0);assert.equal(fr.status,3);
   assert.equal((await req(b,invoices+'/'+first.id)).status,404);assert.deepEqual((await ok(invoices,undefined,b)).data,[]);
   assert.ok((await ok(invoices+'?filter%5Bexternal_reference%5D=synthetic-ref')).data.some(x=>x.id===first.id));
-  const q=new URLSearchParams({'filter[customer_tax_registration_number]':'000000001',filter:"documents.date>'2025-12-31' AND documents.date<'2026-01-02'",'page[size]':'1'});
+  const q=new URLSearchParams({'filter[customer_tax_registration_number]':'000000001',filter:"\"documents.date>'2025-12-31' AND documents.date<'2026-01-02'\"",'page[size]':'1'});
   const page=await ok(invoices+'?'+q);assert.equal(page.data.length,1);assert.ok(page.links.next);assert.equal((await ok(page.links.next)).data.length,1);
   assert.equal((await req(a,invoices+'?filter=unsupported')).status,400);
   assert.equal((await req(a,invoices+'?'+new URLSearchParams({filter:' '.repeat(2049)}))).status,400);
-  assert.ok((await ok(invoices+'?'+new URLSearchParams({filter:"documents.date>'2025-12-31'   aNd   documents.date<'2026-01-02'"}))).data.length>0);
-  const searchDate=(path,filter)=>ok(path+'?'+new URLSearchParams({filter}));
+  assert.ok((await ok(invoices+'?'+new URLSearchParams({filter:"\"documents.date>'2025-12-31'   aNd   documents.date<'2026-01-02'\""}))).data.length>0);
+  // Production (2026-12-27): the expression is applied only between double quotes; bare, 400 JA011.
+  const unquoted=await req(a,invoices+'?'+new URLSearchParams({filter:"documents.date>'2025-12-31'"}));
+  assert.equal(unquoted.status,400);assert.equal((await unquoted.json()).errors[0].code,'JA011');
+  const searchDate=(path,filter)=>ok(path+'?'+new URLSearchParams({filter:'"'+filter+'"'}));
+  assert.ok((await searchDate(invoices,"documents.customer_tax_registration_number='000000001' AND documents.document_no='"+first.document_no+"'")).data.every(x=>x.id===first.id));
+  assert.ok((await searchDate(invoices,"documents.date BETWEEN '2026-01-01' AND '2026-01-01' AND documents.document_no IN ('"+first.document_no+"','"+second.document_no+"')")).data.length===2);
+  assert.deepEqual((await searchDate(invoices,"documents.external_reference='it''s absent'")).data,[]);
   const day=first.created_at.slice(0,10);
   assert.ok((await searchDate(invoices,"documents.created_at::date='"+day+"'::date")).data.some(x=>x.id===first.id));
   assert.equal((await searchDate(invoices,"documents.created_at::date>'"+day+"'")).data.length,0);
   assert.ok((await searchDate(invoices,"documents.date::date>'2025-12-31' AND documents.date::date<'2026-01-02'")).data.some(x=>x.id===first.id));
   for(const filter of ["documents.created_at::text='2026-01-01'","documents.date::date='2026-02-30'","documents.date::date='2026-01-01' OR 1=1"]){
-   assert.equal((await req(a,invoices+'?'+new URLSearchParams({filter}))).status,400);
+   assert.equal((await req(a,invoices+'?'+new URLSearchParams({filter:'"'+filter+'"'}))).status,400);
   }
   for(const p of ['/api/commercial_sales_documents/'+first.id+'/lines','/api/commercial_sales_document_lines?filter%5Bdocument_id%5D='+first.id])assert.equal((await ok(p)).data[0].document_id,first.id);
   const line=(id,value)=>({receivable_type:'Document',receivable_id:id,received_value:value});
@@ -55,8 +61,12 @@ test('MVP3: fiscal lifecycle, rejected allocations, queries, PDF and isolation',
   assert.ok((await searchDate(receiptList,"receipts.created_at::date='"+r1.created_at.slice(0,10)+"'")).data.some(x=>x.id===r1.id));
   assert.equal((await ok(invoices+'/'+first.id)).pending_total,14.6);assert.equal((await ok(invoices+'/'+second.id)).pending_total,19.6);
   await ok(receipts,receipt([line(first.id,14.6)]));assert.equal((await ok(invoices+'/'+first.id)).pending_total,0);
+  // Production (2026-12-27): a settled FT is status 3; receipts carry no status.
+  assert.equal((await ok(invoices+'/'+first.id)).status,3);assert.equal((await ok(receipts+'/'+r1.id)).status,undefined);
   assert.equal((await req(a,receipts,receipt([line(first.id,0.01)]))).status,422);
-  assert.equal((await ok(receiptList+'?filter%5Bcustomer_id%5D='+c)).data.length,2);assert.equal((await ok(receipts+'/'+r1.id)).gross_total,15);
+  // Production (2026-12-27): the receipt collection refuses filter[customer_id]; the quoted expression filters.
+  assert.equal((await req(a,receiptList+'?filter%5Bcustomer_id%5D='+c)).status,400);
+  assert.equal((await searchDate(receiptList,"receipts.customer_id='"+c+"'")).data.length,2);assert.equal((await ok(receipts+'/'+r1.id)).gross_total,15);
   assert.equal((await req(b,receipts+'/'+r1.id)).status,404);
   // Fixed instants reproduce the independent consumer's TZ-01/TZ-02.
   for(const [collection,path,id,prefix,readPath] of [['invoices',invoices,first.id,'documents',invoices],['receipts',receiptList,r1.id,'receipts',receipts]]){

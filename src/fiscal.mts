@@ -28,6 +28,40 @@ function page(ctx:HandlerContext,rows:JsonObject[]):HandlerResponse{
  next.set('page[number]',String(n+1));next.set('page[size]',String(size));
  return {status:200,body:{data:rows.slice((n-1)*size,n*size).map(publicRow),links:{next:n*size<rows.length?ctx.request.path+'?'+next.toString():null}}};
 }
+// The real provider's refusal of a filter it does not accept (PROD 2026-12-20 and 2026-12-27).
+const ja011=(parameter:string):HandlerResponse=>({status:400,body:{errors:[{status:'400 Bad Request',code:'JA011',detail:'Erro de sistema JA011: pedido inválido. Por favor contacte o suporte técnico.',source:{parameter}}],jsonapi:{version:'1.0'}}});
+// Production (2026-12-27): a finalized document is 1 while something is pending and 3 once settled
+// (every valid FR, every paid FT). The stored status stays 0/1 (state contract, validate-state);
+// the provider code is derived on the way out.
+const presentInvoice=(row:JsonObject):JsonObject=>row.status===1&&Number(row.remaining_cents)===0?{...row,status:3}:row;
+// Production (2026-12-27): receipts carry no status; a voided receipt is deleted:true.
+const presentReceipt=(row:JsonObject):JsonObject=>Object.fromEntries(Object.entries(row).filter(([k])=>k!=='status'));
+// Fields an equality or IN condition may name (what consumers and the observed provider use).
+const KEY_FIELDS=new Set(['id','document_no','document_type','customer_id','customer_tax_registration_number','external_reference','status','standalone','deleted']);
+const TEMPORAL=new Set(['date','created_at','updated_at']);
+type Condition={field:string;leftCast:boolean;op:string;values:string[];rightCast:boolean};
+const LITERAL="'((?:[^']|'')*)'";
+const CONDITION=new RegExp("^(?:(?:documents|receipts)\\.)?([a-z_]+)(::date)? *(?:BETWEEN *"+LITERAL+" *AND *"+LITERAL+"|IN *\\(([^)]*)\\)|(>=|<=|>|<|=) *(?:"+LITERAL+"(::date)?|(\\d+)))","i");
+const unquote=(v:string)=>v.replace(/''/g,"'");
+// Production (2026-12-27): the expression is applied only between double quotes, as the
+// documentation writes it (filter="documents.pending_total>0"); without them: 400 JA011.
+function parseFilter(filter:string):Condition[]|null{
+ const quoted=/^"([\s\S]*)"$/.exec(filter.trim());if(!quoted)return null;
+ let rest=quoted[1].trim();const out:Condition[]=[];
+ while(rest){
+  const m=CONDITION.exec(rest);if(!m)return null;
+  const [whole,rawField,leftCast,low,high,list,op,value,rightCast,digits]=m,field=rawField.toLowerCase();
+  if(low!==undefined)out.push({field,leftCast:Boolean(leftCast),op:'BETWEEN',values:[unquote(low),unquote(high)],rightCast:false});
+  else if(list!==undefined){
+   const values=[...list.matchAll(new RegExp(LITERAL,'g'))].map(x=>unquote(x[1]));
+   if(!values.length||list.replace(new RegExp(LITERAL,'g'),'').replace(/[\s,]/g,''))return null;
+   out.push({field,leftCast:Boolean(leftCast),op:'IN',values,rightCast:false});
+  }else out.push({field,leftCast:Boolean(leftCast),op,values:[digits??unquote(value)],rightCast:Boolean(rightCast)});
+  rest=rest.slice(whole.length).trim();if(!rest)break;
+  const and=/^AND\s+/i.exec(rest);if(!and)return null;rest=rest.slice(and[0].length);
+ }
+ return out.length&&out.length<=8?out:null;
+}
 function search(ctx:HandlerContext,rows:JsonObject[]):HandlerResponse{
  for(const [k,v] of Object.entries(ctx.request.query)){
   const m=/^filter\[([^\]]+)\]$/.exec(k);
@@ -35,21 +69,24 @@ function search(ctx:HandlerContext,rows:JsonObject[]):HandlerResponse{
  }
  const filter=ctx.request.query.filter;
  if(filter!==undefined){
-  if(typeof filter!=='string'||filter.length>2048)return err(400,'INVALID_FILTER');
-  const clauses=filter.trim().split(/\s/).filter(Boolean).join(' ').split(/ AND /i);
-  if(clauses.length>4)return err(400,'INVALID_FILTER');
-  for(const clause of clauses){
-   const match=/^(?:(?:documents|receipts)\.)?(date|created_at|updated_at)(::date)? *(>=|<=|>|<|=) *'([^']+)'(::date)?$/i.exec(clause.trim());
-   if(!match)return err(400,'INVALID_FILTER');
-   const [,rawField,leftCast,op,value,rightCast]=match,field=rawField.toLowerCase();
-   if((leftCast||rightCast)&&!dateOk(value))return err(400,'INVALID_FILTER');
-   const calendar=Boolean(leftCast)||field==='date';
-   const limit=calendar?temporalValue(value,true,true):parseInstant(value);
-   if(!Number.isFinite(limit))return err(400,'INVALID_FILTER');
+  if(typeof filter!=='string'||filter.length>2048)return ja011('filter');
+  const conditions=parseFilter(filter);if(!conditions)return ja011('filter');
+  for(const {field,leftCast,op,values,rightCast} of conditions){
+   if(!TEMPORAL.has(field)){
+    if(leftCast||rightCast||!KEY_FIELDS.has(field)||(op!=='='&&op!=='IN'))return ja011('filter');
+    rows=rows.filter(row=>values.includes(str(row[field])));
+    continue;
+   }
+   if((leftCast||rightCast||op==='BETWEEN')&&!values.every(dateOk))return ja011('filter');
+   if(op==='IN')return ja011('filter');
+   const calendar=leftCast||field==='date'||op==='BETWEEN';
+   const limits=values.map(v=>calendar?temporalValue(v,true,true):parseInstant(v));
+   if(!limits.every(Number.isFinite))return ja011('filter');
    rows=rows.filter(row=>{
     const t=temporalValue(str(row[field]),calendar,field==='date');
     if(!Number.isFinite(t))return false;
-    switch(op){case '>':return t>limit;case '<':return t<limit;case '>=':return t>=limit;case '<=':return t<=limit;default:return t===limit}
+    const [limit,upper]=limits;
+    switch(op){case 'BETWEEN':return t>=limit&&t<=upper;case '>':return t>limit;case '<':return t<limit;case '>=':return t>=limit;case '<=':return t<=limit;default:return t===limit}
    });
   }
  }
@@ -88,19 +125,28 @@ const fiscal:Handler=(ctx):HandlerResponse=>{
  }
  const scope={account},invoices=db.collection('invoices'),receipts=db.collection('receipts'),customers=db.collection('customers');
  const body=obj(req.body),id=req.params.id;
- // Production (2026-12-20): filter[document_no] on the v1 listing answered 200 and no items for an
- // existing number; the documented number search is the JSON:API collection.
- if(op==='listInvoice')return req.query['filter[document_no]']!==undefined?page(ctx,[]):search(ctx,invoices.find(scope));
+ // filter[document_no] on the v1 listing is applied: the real provider found "FT 2026/647" this way
+ // (2026-12-27). Its empty answer for "FT 2026/920" on 2026-12-20 (V3) is not reproduced: unexplained.
+ if(op==='listInvoice')return search(ctx,invoices.find(scope).map(presentInvoice));
  // Production (2026-12-20): the v1 receipt resource has no listing with parameters.
  if(op==='listReceipt'){
   if(Object.keys(req.query).some(k=>k==='filter'||k.startsWith('filter[')||k.startsWith('page[')))return {status:400,body:{errors:[{code:'JA011',status:'400',detail:'Erro de sistema JA011: pedido inválido. Por favor contacte o suporte técnico.'}]}};
-  return search(ctx,receipts.find(scope));
+  return search(ctx,receipts.find(scope).map(presentReceipt));
  }
  // JSON:API collections: the documented listings. Lines are their own resource, not embedded.
- if(op==='listInvoiceCollection')return search(ctx,invoices.find(scope).map(withoutLines));
- if(op==='listReceiptCollection')return search(ctx,receipts.find(scope).map(withoutLines));
- if(op==='getInvoice'||op==='getReceipt'){
-  const row=(op==='getInvoice'?invoices:receipts).findOne({...scope,id});return row?{status:200,body:publicRow(row)}:err(404,'JA015');
+ if(op==='listInvoiceCollection')return search(ctx,invoices.find(scope).map(withoutLines).map(presentInvoice));
+ if(op==='listReceiptCollection'){
+  // Production (2026-12-27): the receipt collection refuses filter[customer_id] (400 JA011); the
+  // customer is filtered with the quoted expression "receipts.customer_id=…".
+  const customer=req.query['filter[customer_id]'];
+  if(customer!==undefined)return ja011('filter[customer_id]='+str(customer as Json));
+  return search(ctx,receipts.find(scope).map(withoutLines).map(presentReceipt));
+ }
+ if(op==='getInvoice'){
+  const row=invoices.findOne({...scope,id});return row?{status:200,body:publicRow(presentInvoice(row))}:err(404,'JA015');
+ }
+ if(op==='getReceipt'){
+  const row=receipts.findOne({...scope,id});return row?{status:200,body:publicRow(presentReceipt(row))}:err(404,'JA015');
  }
  if(op==='getInvoiceLines'||op==='listInvoiceLines'){
   const docId=op==='getInvoiceLines'?id:req.query['filter[document_id]'];
@@ -116,7 +162,7 @@ const fiscal:Handler=(ctx):HandlerResponse=>{
    if(!reference.trim())return err(422,'EXTERNAL_REFERENCE_REQUIRED');
    const existing=invoices.find(scope).filter(r=>str(r.external_reference)===reference);
    if(existing.length>1)return err(409,'EXTERNAL_REFERENCE_AMBIGUOUS');
-   if(existing.length===1)return {status:200,body:publicRow(existing[0])};
+   if(existing.length===1)return {status:200,body:publicRow(presentInvoice(existing[0]))};
   }
   if(!dateOk(body.date))return err(422,'INVALID_DATE');
   const customer=body.customer_id!==undefined?customers.findOne({...scope,id:str(body.customer_id)}):customers.find(scope).find(r=>str(obj(r.attributes).tax_registration_number)===str(body.customer_tax_registration_number));
@@ -149,7 +195,7 @@ const fiscal:Handler=(ctx):HandlerResponse=>{
    if(!customer&&!invoices.findOne({...scope,id:invoiceId}))customers.delete({...scope,id:resolved.id});
    throw e;
   }
-  return {status:200,body:publicRow(row)};
+  return {status:200,body:publicRow(presentInvoice(row))};
  }
  if(op==='createReceipt'){
   if(!dateOk(body.date)||!customers.findOne({...scope,id:str(body.customer_id)}))return err(422,'INVALID_RECEIPT');
@@ -177,7 +223,7 @@ const fiscal:Handler=(ctx):HandlerResponse=>{
    for(const original of originals)invoices.update({...scope,id:original.id},original);
    throw e;
   }
-  return {status:200,body:publicRow(row)};
+  return {status:200,body:publicRow(presentReceipt(row))};
  }
  if(op==='printLink'){
   const type=req.query['filter[type]'];
