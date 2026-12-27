@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.4
 
 - Align with the read-only production probes of 2026-12-27 (V4). The filter expression is applied only between double quotes; a bare expression answers 400 JA011 (was applied). Error code for refused expressions: JA011 with `source.parameter` (was `INVALID_FILTER`).
 - The expression grammar adds text and number equality, IN and BETWEEN on key fields, `''` escaping and up to eight AND conditions, besides the existing temporal comparisons. OR and `::text` are still refused.
@@ -10,6 +10,8 @@
 - Offline coverage (`tests/filter-expression.test.mjs`); `mvp3` and `production-regression` updated to V4 (platform tests, not run in this change).
 
 Consumer note: TocOnlineIntegration releases before this change send bare expressions and `filter[customer_id]` on the receipt collection; against this Arena their temporal and NIF receipt searches answer 400. Upgrade both together.
+
+Operational notes: same Virtual API 0.2.1 engine, pinned by digest; persistence format 1, Arena schema 1, the same seven collections. The presented status 3 is computed on read, so stored documents, dumps, stateId and sequences are unchanged. Upgrade like 0.2.3: preserve the existing volume and stateId; save and verify the current dump before upgrading. Deploy with the TocOnlineIntegration release that sends quoted expressions (6b057bb or later). See [persistence](docs/persistence.md).
 
 ## 0.2.3
 
