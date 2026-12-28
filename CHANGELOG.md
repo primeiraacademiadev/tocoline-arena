@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.2.5
+
+Behavioural fidelity against the read-only production probes of 2026-12-27 (Bruno 08). Everything is derived on read from persisted facts.
+
+- Every finalized FR has its own non-standalone receipt, as in production: a distinct record, `RC FR<series>/<n>` for `FR <series>/<n>`, with the same date, customer and total, `standalone: false`, `deleted: false`, and one positive line to the FR. It appears in the receipt collection (by customer, number and date), is readable by id on v1 and printable. Its id is deterministic (UUID version 8 derived from the account and the FR id; no collision over 200 000 seeds or 10 000 FRs read through the collection), so it is stable across reads, restarts and restores and never equals a stored id. It is not stored: no RC number is consumed, and FRs saved by 0.2.3/0.2.4 get it too.
+- Documents carry `receipts_ids`: the receipts that settle them, derived from the receipt lines (null when none, as for an open FT in production). An RC is `standalone: true`.
+- Currency as in production: receipts no longer carry `currency_iso_code`; they carry `currency_id` (v1, a number) or `relationships.currency` `{type: currencies, id}` (JSON:API). Documents keep `currency_iso_code` and also carry `currency_id` / the currency relationship. New reference resource `GET /api/currencies` and `GET /api/currencies/{id}` (`iso_code`, `symbol`, `relationships.country`), seeded from `arena/database/currencies.json` (EUR = 1, USD = 2), not persisted. A code missing from the seed gives a null `currency_id` and a null relationship. Stored rows keep `currency_iso_code`; a new receipt stores the currency of the documents it settles (was always EUR) and is refused with 422 `INVALID_ALLOCATION` when they differ.
+- Fix: boolean filter fields (`standalone`, `deleted`) never matched in 0.2.4 (`"receipts.standalone='false'"` returned nothing); they now compare as `true`/`false`.
+- The JSON:API collections answer `{data}` with resources `{type, id, attributes, relationships.customer, relationships.currency}`, no links and no meta, as in production; the customer is a relationship, not an attribute. A page past the end is 200 `{"data":[]}`. The v1 listings keep their envelope.
+- Status: unchanged from 0.2.4. The UAT qualification of 2026-12-28 reported status 1 for an FR and a paid FT because its readback used the Management API (stored rows, 0/1 by design), not the provider endpoints, which already answered 3. Regression coverage now pins detail, v1 listing and collection together.
+- Persistence acceptance: readiness and state waits are bounded by a deadline (`ARENA_ACCEPTANCE_WAIT_MS`, default 120000 ms) instead of 60 attempts (15 s), end as soon as the engine reports the expected state, and fail at once on an unexpected terminal state. Assertions unchanged.
+- Offline coverage `tests/fidelity.test.mjs`, with a persisted-state fixture shaped as 0.2.3/0.2.4 write it; `mvp3` and `production-regression` updated for the FR receipt and the collection envelope.
+
+Consumer note: against this Arena a consumer sees what production shows. A receipt search by customer also returns the FRs' own receipts (`standalone: false`), and receipts have no currency code, only the currency id. A TocOnlineIntegration that reads `currency_iso_code` on receipts gets null (here and in production) and the Invoicing synchronizer defers those receipts (`MISSING_CURRENCY`); the TocOnlineIntegration must resolve the id through `/api/currencies/{id}`. Qualify both together before deploying in UAT; see the delivery report.
+
+Open questions (not blockers for this release):
+- The Invoicing synchronizer incorporates the FR's non-standalone receipt as a settlement of the FR, which is already settled at issue; whether that doubles a financial effect is not yet assessed.
+- Voiding (status 4, `voided_reason`, voided receipts `deleted: true`) is observed in production but not simulated: the persisted state admits only status 0/1.
+
+Operational notes: same Virtual API 0.2.1 engine, persistence format 1, Arena schema 1, the same seven collections; no migration and no reset. Upgrade like 0.2.4.
+
 ## 0.2.4
 
 - Align with the read-only production probes of 2026-12-27 (V4). The filter expression is applied only between double quotes; a bare expression answers 400 JA011 (was applied). Error code for refused expressions: JA011 with `source.parameter` (was `INVALID_FILTER`).

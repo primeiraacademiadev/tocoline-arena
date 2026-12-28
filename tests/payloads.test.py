@@ -88,6 +88,9 @@ class WirePayloads(unittest.TestCase):
             ("/api/tax_exemption_reasons","tax_exemption_reasons",{"code":"M01","description":"Synthetic exemption"}),
         ]:
             self.check(response(path),{"data":[resource(kind,attrs)]})
+        currency={**resource("currencies",{"iso_code":"EUR","symbol":"€"},"1"),"relationships":{"country":{"data":{"type":"countries","id":"pt"}}}}
+        self.check(response("/api/currencies"),{"data":[currency]})
+        self.check(response("/api/currencies/{id}"),{"data":currency})
         for url in ["http://example.invalid/public-file/synthetic",{"scheme":"http","host":"example.invalid","port":"8080","path":"/public-file/synthetic"}]:
             self.check(response("/api/url_for_print/{id}"),{"data":resource("url_for_print",{"url":url})})
 

@@ -8,7 +8,7 @@ const expected={
  '/api/addresses':['post','patch'], '/api/addresses/{id}':['get'],
  '/api/products':['get','post','patch'], '/api/products/{id}':['get'],
  '/api/services':['get','post','patch'], '/api/services/{id}':['get'],
- '/api/countries':['get'], '/api/tax_exemption_reasons':['get'], '/api/tax_exemption_reasons/{id}':['get'],
+ '/api/countries':['get'], '/api/currencies':['get'], '/api/currencies/{id}':['get'], '/api/tax_exemption_reasons':['get'], '/api/tax_exemption_reasons/{id}':['get'],
  '/api/v1/commercial_sales_documents':['get','post'], '/api/v1/commercial_sales_documents/{id}':['get'],
  '/api/commercial_sales_documents/{id}/lines':['get'], '/api/commercial_sales_document_lines':['get'],
  '/api/v1/commercial_sales_receipts':['get','post'], '/api/v1/commercial_sales_receipts/{id}':['get'],

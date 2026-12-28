@@ -1,0 +1,29 @@
+[
+  {
+    "id": "1",
+    "attributes": {
+      "iso_code": "EUR",
+      "symbol": "€"
+    },
+    "relationships": {
+      "country": {
+        "data": {
+          "type": "countries",
+          "id": "pt"
+        }
+      }
+    }
+  },
+  {
+    "id": "2",
+    "attributes": {
+      "iso_code": "USD",
+      "symbol": "$"
+    },
+    "relationships": {
+      "country": {
+        "data": null
+      }
+    }
+  }
+]

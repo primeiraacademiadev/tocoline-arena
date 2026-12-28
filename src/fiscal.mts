@@ -20,22 +20,92 @@ const publicRow=(row:JsonObject):JsonObject=>{
  return result;
 };
 const withoutLines=(row:JsonObject):JsonObject=>Object.fromEntries(Object.entries(row).filter(([k])=>k!=='lines'));
-function page(ctx:HandlerContext,rows:JsonObject[]):HandlerResponse{
+// Production (2026-12-27, Bruno 08/R1-R8, D3, D4): the JSON:API collections answer {data:[...]} with
+// no links and no meta, each item a resource {type,id,attributes,relationships}; the customer is a
+// relationship, not an attribute, and so is the currency (relationships.currency {type:'currencies',id}).
+// Only these two relationships are modelled.
+const resource=(type:string)=>(row:JsonObject):JsonObject=>{
+ const {id,customer_id,currency_id,...attributes}=publicRow(row);
+ const rel=(kind:string,v:Json|undefined)=>({data:v===null||v===undefined?null:{type:kind,id:str(v)}});
+ return {type,id:str(id),attributes,relationships:{customer:rel('customers',customer_id),currency:rel('currencies',currency_id)}};
+};
+// envelope 'v1': {data, links.next} as before (v1 listings, unchanged). 'collection': JSON:API, no links.
+function page(ctx:HandlerContext,rows:JsonObject[],envelope:'v1'|'collection'='v1',serialize:(row:JsonObject)=>JsonObject=publicRow):HandlerResponse{
  const q=ctx.request.query;
  const n=Number(q['page[number]']??1),size=Number(q['page[size]']??100);
  if(!Number.isSafeInteger(n)||n<1||!Number.isSafeInteger(size)||size<1||size>1000)return err(400,'INVALID_PAGE');
+ const data=rows.slice((n-1)*size,n*size).map(serialize);
+ // Past the last page the collection answers 200 with no items (an empty filtered result is 200 data:[], 08/R8).
+ if(envelope==='collection')return {status:200,body:{data}};
  const next=new URLSearchParams();for(const [k,v] of Object.entries(q))if(typeof v==='string')next.set(k,v);
  next.set('page[number]',String(n+1));next.set('page[size]',String(size));
- return {status:200,body:{data:rows.slice((n-1)*size,n*size).map(publicRow),links:{next:n*size<rows.length?ctx.request.path+'?'+next.toString():null}}};
+ return {status:200,body:{data,links:{next:n*size<rows.length?ctx.request.path+'?'+next.toString():null}}};
 }
 // The real provider's refusal of a filter it does not accept (PROD 2026-12-20 and 2026-12-27).
 const ja011=(parameter:string):HandlerResponse=>({status:400,body:{errors:[{status:'400 Bad Request',code:'JA011',detail:'Erro de sistema JA011: pedido inválido. Por favor contacte o suporte técnico.',source:{parameter}}],jsonapi:{version:'1.0'}}});
 // Production (2026-12-27): a finalized document is 1 while something is pending and 3 once settled
 // (every valid FR, every paid FT). The stored status stays 0/1 (state contract, validate-state);
 // the provider code is derived on the way out.
-const presentInvoice=(row:JsonObject):JsonObject=>row.status===1&&Number(row.remaining_cents)===0?{...row,status:3}:row;
-// Production (2026-12-27): receipts carry no status; a voided receipt is deleted:true.
-const presentReceipt=(row:JsonObject):JsonObject=>Object.fromEntries(Object.entries(row).filter(([k])=>k!=='status'));
+// Partial settlement keeps 1 (pending_total > 0): production never showed 1 with nothing pending nor
+// 3 with something pending; a partially paid FT itself was not observed. Voiding is not simulated
+// (no operation; validate-state admits only stored 0/1): production's 4 + voided_reason, the kept
+// pending_total and the FR receipt turned deleted:true are documented gaps, not modelled.
+// Production (2026-12-27, D4, 08/R1): every valid FR has a NON-standalone receipt of its own:
+// a distinct record, numbered "RC FR2026/N" for "FR 2026/N" (same series and number), same date,
+// customer and total, listed in the receipt collection with standalone:false and referenced by the
+// FR's receipts_ids. (The receipts of voided FRs are deleted:true in production; no voiding here.)
+// The Arena derives it from the stored FR on read: no record is written, so persisted state, dumps,
+// stateId, the RC sequence and validate-state are unchanged, and FRs stored by 0.2.3/0.2.4 get it too.
+const isInvoiceReceipt=(row:JsonObject)=>str(row.document_type)==='FR'&&row.status!==0&&str(row.document_no)!=='';
+// A stable id for a derived record (deterministic hash, UUID version 8: never equal to a stored
+// randomUUID, which is version 4). Same FR, same receipt id, across reads, restarts and restores; the
+// seed names the account too, because two accounts may hold the same document id (validate-state keys).
+export function derivedId(seed:string):string{
+ // Four FNV-1a 32-bit lanes with distinct offsets (128 bits): fast, deterministic, no BigInt.
+ const lanes=[0x811c9dc5,0x050c5d1f,0x1b873593,0x6a09e667];
+ for(let i=0;i<seed.length;i++){const c=seed.charCodeAt(i);for(let l=0;l<4;l++)lanes[l]=Math.imul(lanes[l]^(c+l*0x9e),16777619)>>>0}
+ const h=lanes.map(v=>v.toString(16).padStart(8,'0')).join('').split('');
+ h[12]='8';h[16]=((parseInt(h[16],16)&3)|8).toString(16);
+ const x=h.join('');return x.slice(0,8)+'-'+x.slice(8,12)+'-'+x.slice(12,16)+'-'+x.slice(16,20)+'-'+x.slice(20);
+}
+// Currency (production 2026-12-27, Bruno 08): documents carry currency_iso_code AND currency_id (v1) /
+// relationships.currency (JSON:API); receipts carry ONLY currency_id (v1, a number) / the relationship
+// -- never currency_iso_code. The id names a row of the documented reference resource /api/currencies
+// (attributes iso_code, symbol), seeded from currencies.json. Stored rows keep their internal
+// currency_iso_code (receipts: 'EUR' from 0.2.x); the id is resolved on read. A document stored without
+// a code is in the synthetic company's base currency (production documents always carry one); a code
+// the reference data does not know is presented with currency_id null (relationship data null).
+const BASE_CURRENCY='EUR';
+type CurrencyOf=(iso:string)=>Json;
+function currencies(db:HandlerContext['database']):CurrencyOf{
+ const byIso=new Map<string,string>();
+ for(const c of db.collection('currencies').find())byIso.set(str(obj(c.attributes).iso_code).toUpperCase(),str(c.id));
+ return iso=>{const id=byIso.get(iso.toUpperCase());return id===undefined?null:/^\d{1,15}$/.test(id)?Number(id):id};
+}
+const isoOf=(row:JsonObject)=>str(row.currency_iso_code)||BASE_CURRENCY;
+const invoiceReceipt=(fr:JsonObject):JsonObject=>({
+ id:derivedId('invoice-receipt:'+str(fr.account)+':'+str(fr.id)),account:fr.account,date:fr.date,customer_id:fr.customer_id,
+ payment_mechanism:fr.payment_mechanism??null,document_no:'RC '+str(fr.document_no).replace(/\s+/g,''),
+ gross_total:fr.gross_total,net_total:fr.gross_total,standalone:false,deleted:false,currency_iso_code:isoOf(fr),
+ created_at:fr.created_at,updated_at:fr.updated_at,
+ lines:[{receivable_type:'Document',receivable_id:fr.id,received_value:fr.gross_total}]
+});
+// Production (2026-12-27, D5a, 08/R1): receipts carry no status (a voided receipt is deleted:true),
+// no currency_iso_code (only currency_id), and standalone:true for an RC.
+const presentReceipt=(currency:CurrencyOf)=>(row:JsonObject):JsonObject=>({...Object.fromEntries(Object.entries(row).filter(([k])=>k!=='status'&&k!=='currency_iso_code')),standalone:row.standalone??true,currency_id:currency(isoOf(row))});
+// Every receipt of the account as the provider shows it: the stored RCs and the FRs' own receipts.
+const allReceipts=(stored:JsonObject[],invoices:JsonObject[],currency:CurrencyOf)=>[...stored,...invoices.filter(isInvoiceReceipt).map(invoiceReceipt)].map(presentReceipt(currency)).sort((x,y)=>str(x.created_at).localeCompare(str(y.created_at)));
+// Presented document: status 3 once settled, receipts_ids = the receipts that settle it (null when
+// none: open FT, D4), derived from the receipt lines; stored status stays 0/1.
+function presenter(receipts:JsonObject[],currency:CurrencyOf):(row:JsonObject)=>JsonObject{
+ const settled=new Map<string,string[]>();
+ for(const r of receipts)for(const l of arr(r.lines)){
+  if(l.receivable_type!==undefined&&l.receivable_type!=='Document')continue;
+  const key=str(l.receivable_id);if(!settled.has(key))settled.set(key,[]);
+  if(!settled.get(key)!.includes(str(r.id)))settled.get(key)!.push(str(r.id));
+ }
+ return row=>({...row,status:row.status===1&&Number(row.remaining_cents)===0?3:row.status,receipts_ids:settled.get(str(row.id))??null,currency_iso_code:isoOf(row),currency_id:currency(isoOf(row))});
+}
 // Fields an equality or IN condition may name (what consumers and the observed provider use).
 const KEY_FIELDS=new Set(['id','document_no','document_type','customer_id','customer_tax_registration_number','external_reference','status','standalone','deleted']);
 const TEMPORAL=new Set(['date','created_at','updated_at']);
@@ -62,7 +132,7 @@ function parseFilter(filter:string):Condition[]|null{
  }
  return out.length&&out.length<=8?out:null;
 }
-function search(ctx:HandlerContext,rows:JsonObject[]):HandlerResponse{
+function search(ctx:HandlerContext,rows:JsonObject[],envelope:'v1'|'collection'='v1',serialize?:(row:JsonObject)=>JsonObject):HandlerResponse{
  for(const [k,v] of Object.entries(ctx.request.query)){
   const m=/^filter\[([^\]]+)\]$/.exec(k);
   if(m)rows=rows.filter(row=>str(row[m[1]])===v);
@@ -74,7 +144,8 @@ function search(ctx:HandlerContext,rows:JsonObject[]):HandlerResponse{
   for(const {field,leftCast,op,values,rightCast} of conditions){
    if(!TEMPORAL.has(field)){
     if(leftCast||rightCast||!KEY_FIELDS.has(field)||(op!=='='&&op!=='IN'))return ja011('filter');
-    rows=rows.filter(row=>values.includes(str(row[field])));
+    // Booleans (standalone, deleted) compare as 'true'/'false' (0.2.4 never matched them).
+    rows=rows.filter(row=>values.includes(typeof row[field]==='boolean'?String(row[field]):str(row[field])));
     continue;
    }
    if((leftCast||rightCast||op==='BETWEEN')&&!values.every(dateOk))return ja011('filter');
@@ -90,7 +161,7 @@ function search(ctx:HandlerContext,rows:JsonObject[]):HandlerResponse{
    });
   }
  }
- return page(ctx,rows);
+ return page(ctx,rows,envelope,serialize);
 }
 function pdf():string{
  const stream='BT /F1 24 Tf 50 750 Td (SYNTHETIC - NOT A FISCAL DOCUMENT) Tj ET\n';
@@ -127,26 +198,28 @@ const fiscal:Handler=(ctx):HandlerResponse=>{
  const body=obj(req.body),id=req.params.id;
  // filter[document_no] on the v1 listing is applied: the real provider found "FT 2026/647" this way
  // (2026-12-27). Its empty answer for "FT 2026/920" on 2026-12-20 (V3) is not reproduced: unexplained.
- if(op==='listInvoice')return search(ctx,invoices.find(scope).map(presentInvoice));
+ // The provider's view of the account: stored documents, stored RCs and the FRs' derived receipts.
+ const view=()=>{const currency=currencies(db),docs=invoices.find(scope),all=allReceipts(receipts.find(scope),docs,currency);return {docs,all,present:presenter(all,currency),currency}};
+ if(op==='listInvoice'){const v=view();return search(ctx,v.docs.map(v.present))}
  // Production (2026-12-20): the v1 receipt resource has no listing with parameters.
  if(op==='listReceipt'){
   if(Object.keys(req.query).some(k=>k==='filter'||k.startsWith('filter[')||k.startsWith('page[')))return {status:400,body:{errors:[{code:'JA011',status:'400',detail:'Erro de sistema JA011: pedido inválido. Por favor contacte o suporte técnico.'}]}};
-  return search(ctx,receipts.find(scope).map(presentReceipt));
+  return search(ctx,view().all);
  }
  // JSON:API collections: the documented listings. Lines are their own resource, not embedded.
- if(op==='listInvoiceCollection')return search(ctx,invoices.find(scope).map(withoutLines).map(presentInvoice));
+ if(op==='listInvoiceCollection'){const v=view();return search(ctx,v.docs.map(withoutLines).map(v.present),'collection',resource('commercial_sales_documents'))}
  if(op==='listReceiptCollection'){
   // Production (2026-12-27): the receipt collection refuses filter[customer_id] (400 JA011); the
   // customer is filtered with the quoted expression "receipts.customer_id=…".
   const customer=req.query['filter[customer_id]'];
   if(customer!==undefined)return ja011('filter[customer_id]='+str(customer as Json));
-  return search(ctx,receipts.find(scope).map(withoutLines).map(presentReceipt));
+  return search(ctx,view().all.map(withoutLines),'collection',resource('commercial_sales_receipts'));
  }
  if(op==='getInvoice'){
-  const row=invoices.findOne({...scope,id});return row?{status:200,body:publicRow(presentInvoice(row))}:err(404,'JA015');
+  const row=invoices.findOne({...scope,id});return row?{status:200,body:publicRow(view().present(row))}:err(404,'JA015');
  }
  if(op==='getReceipt'){
-  const row=receipts.findOne({...scope,id});return row?{status:200,body:publicRow(presentReceipt(row))}:err(404,'JA015');
+  const row=view().all.find(r=>r.id===id);return row?{status:200,body:publicRow(row)}:err(404,'JA015');
  }
  if(op==='getInvoiceLines'||op==='listInvoiceLines'){
   const docId=op==='getInvoiceLines'?id:req.query['filter[document_id]'];
@@ -162,7 +235,7 @@ const fiscal:Handler=(ctx):HandlerResponse=>{
    if(!reference.trim())return err(422,'EXTERNAL_REFERENCE_REQUIRED');
    const existing=invoices.find(scope).filter(r=>str(r.external_reference)===reference);
    if(existing.length>1)return err(409,'EXTERNAL_REFERENCE_AMBIGUOUS');
-   if(existing.length===1)return {status:200,body:publicRow(presentInvoice(existing[0]))};
+   if(existing.length===1)return {status:200,body:publicRow(view().present(existing[0]))};
   }
   if(!dateOk(body.date))return err(422,'INVALID_DATE');
   const customer=body.customer_id!==undefined?customers.findOne({...scope,id:str(body.customer_id)}):customers.find(scope).find(r=>str(obj(r.attributes).tax_registration_number)===str(body.customer_tax_registration_number));
@@ -195,7 +268,7 @@ const fiscal:Handler=(ctx):HandlerResponse=>{
    if(!customer&&!invoices.findOne({...scope,id:invoiceId}))customers.delete({...scope,id:resolved.id});
    throw e;
   }
-  return {status:200,body:publicRow(presentInvoice(row))};
+  return {status:200,body:publicRow(view().present(row))};
  }
  if(op==='createReceipt'){
   if(!dateOk(body.date)||!customers.findOne({...scope,id:str(body.customer_id)}))return err(422,'INVALID_RECEIPT');
@@ -206,13 +279,17 @@ const fiscal:Handler=(ctx):HandlerResponse=>{
    allocations.set(key,(allocations.get(key)??0)+v);total+=v;
   }
   if(!allocations.size||!Number.isSafeInteger(total))return err(422,'INVALID_AMOUNT');
-  const updates:{id:string;remaining:number}[]=[];
+  const updates:{id:string;remaining:number}[]=[],isos=new Set<string>();
   for(const [key,value] of allocations){
    const invoice=invoices.findOne({...scope,id:key});
    if(!invoice||invoice.status!==1||invoice.customer_id!==str(body.customer_id)||value>Number(invoice.remaining_cents))return err(422,'INVALID_ALLOCATION');
    updates.push({id:key,remaining:Number(invoice.remaining_cents)-value});
+   isos.add(isoOf(invoice));
   }
-  const stamp=now(),row:JsonObject={...body,id:crypto.randomUUID(),account,document_no:'RC SYN/'+nextNumber(db,account,'RC'),status:1,created_at:stamp,updated_at:stamp,gross_total:total/100,net_total:total/100,deleted:false,currency_iso_code:'EUR'};
+  // A receipt is in the currency of the documents it settles (inferred: production showed EUR only);
+  // documents in different currencies are not settled by one receipt.
+  if(isos.size!==1)return err(422,'INVALID_ALLOCATION');
+  const stamp=now(),row:JsonObject={...body,id:crypto.randomUUID(),account,document_no:'RC SYN/'+nextNumber(db,account,'RC'),status:1,created_at:stamp,updated_at:stamp,gross_total:total/100,net_total:total/100,deleted:false,currency_iso_code:[...isos][0]};
   // Validate every allocation before mutation. Roll back receipt and invoice changes on storage failure.
   const originals=updates.map(u=>invoices.findOne({...scope,id:u.id})!);
   try{
@@ -223,12 +300,12 @@ const fiscal:Handler=(ctx):HandlerResponse=>{
    for(const original of originals)invoices.update({...scope,id:original.id},original);
    throw e;
   }
-  return {status:200,body:publicRow(presentReceipt(row))};
+  return {status:200,body:publicRow(presentReceipt(currencies(db))(row))};
  }
  if(op==='printLink'){
   const type=req.query['filter[type]'];
   if(type!=='Document'&&type!=='Receipt')return err(400,'INVALID_PRINT_TYPE');
-  const row=(type==='Receipt'?receipts:invoices).findOne({...scope,id});
+  const row=type==='Receipt'?view().all.find(r=>r.id===id):invoices.findOne({...scope,id});
   if(!row)return err(404,'JA015');
   // Trusted synthetic configuration, never the caller-controlled Host header.
   const config=db.collection('print_config').findOne({id:'default'});

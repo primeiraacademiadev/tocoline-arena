@@ -11,6 +11,7 @@ The image selects /arena; manifest.json refers to database/. Each database/*.jso
 | products.json / services.json | id, account, attributes (type, item_code, item_description, sales_price, tax_code, etc.) |
 | countries.json | id, attributes (iso_alpha_2, name) |
 | tax_exemption_reasons.json | id, attributes (code, description) |
+| currencies.json | id (numeric string), attributes (iso_code, symbol), relationships.country; reference data, not persisted |
 | invoices.json / receipts.json | fiscal runtime rows; prefer creating through simulated API |
 | codes.json / sessions.json / print_tickets.json | ephemeral authentication/printing internals; start empty |
 | markers.json | synthetic smoke test; start empty |

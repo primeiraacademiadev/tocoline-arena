@@ -28,6 +28,8 @@ test('MVP3: fiscal lifecycle, rejected allocations, queries, PDF and isolation',
   assert.equal(first.gross_total,24.6);assert.equal(first.net_total,20);assert.equal(first.tax_payable,4.6);assert.equal(first.pending_total,24.6);assert.equal(first.status,1);assert.ok(first.document_no);assert.equal(second.status,1);assert.equal(draft.status,0);assert.equal(draft.document_no,null);
   const inc=await ok(invoices,{...payload,vat_included_prices:true,lines:[{...payload.lines[0],quantity:1,unit_price:12.3}]});assert.equal(inc.net_total,10);assert.equal(inc.gross_total,12.3);
   const fr=await ok(invoices,{...payload,document_type:'FR'});assert.equal(fr.pending_total,0);assert.equal(fr.status,3);
+  // 0.2.5 (production 2026-12-27): the FR has its own non-standalone receipt, named by receipts_ids.
+  assert.equal(fr.receipts_ids.length,1);const frReceipt=await ok(receipts+'/'+fr.receipts_ids[0]);assert.equal(frReceipt.standalone,false);assert.equal(frReceipt.lines[0].receivable_id,fr.id);
   assert.equal((await req(b,invoices+'/'+first.id)).status,404);assert.deepEqual((await ok(invoices,undefined,b)).data,[]);
   assert.ok((await ok(invoices+'?filter%5Bexternal_reference%5D=synthetic-ref')).data.some(x=>x.id===first.id));
   const q=new URLSearchParams({'filter[customer_tax_registration_number]':'000000001',filter:"\"documents.date>'2025-12-31' AND documents.date<'2026-01-02'\"",'page[size]':'1'});
@@ -56,7 +58,7 @@ test('MVP3: fiscal lifecycle, rejected allocations, queries, PDF and isolation',
    assert.equal((await req(a,receipts,receipt(lines))).status,422);
    assert.equal((await ok(invoices+'/'+first.id)).pending_total,24.6);
   }
-  assert.deepEqual((await ok(receipts)).data,[]);
+  assert.deepEqual((await ok(receipts)).data.map(x=>x.id),[fr.receipts_ids[0]]);
   const r1=await ok(receipts,receipt([line(first.id,10),line(second.id,5)]));assert.equal(r1.gross_total,15);
   assert.ok((await searchDate(receiptList,"receipts.created_at::date='"+r1.created_at.slice(0,10)+"'")).data.some(x=>x.id===r1.id));
   assert.equal((await ok(invoices+'/'+first.id)).pending_total,14.6);assert.equal((await ok(invoices+'/'+second.id)).pending_total,19.6);
@@ -66,7 +68,7 @@ test('MVP3: fiscal lifecycle, rejected allocations, queries, PDF and isolation',
   assert.equal((await req(a,receipts,receipt([line(first.id,0.01)]))).status,422);
   // Production (2026-12-27): the receipt collection refuses filter[customer_id]; the quoted expression filters.
   assert.equal((await req(a,receiptList+'?filter%5Bcustomer_id%5D='+c)).status,400);
-  assert.equal((await searchDate(receiptList,"receipts.customer_id='"+c+"'")).data.length,2);assert.equal((await ok(receipts+'/'+r1.id)).gross_total,15);
+  assert.equal((await searchDate(receiptList,"receipts.customer_id='"+c+"'")).data.length,3);assert.equal((await ok(receipts+'/'+r1.id)).gross_total,15);
   assert.equal((await req(b,receipts+'/'+r1.id)).status,404);
   // Fixed instants reproduce the independent consumer's TZ-01/TZ-02.
   for(const [collection,path,id,prefix,readPath] of [['invoices',invoices,first.id,'documents',invoices],['receipts',receiptList,r1.id,'receipts',receipts]]){
@@ -75,7 +77,7 @@ test('MVP3: fiscal lifecycle, rejected allocations, queries, PDF and isolation',
     const result=await searchDate(path,prefix+".updated_at>'"+day+" 10:59:59'");
     assert.ok(result.data.some(x=>x.id===id));
     const read=await ok(readPath+'/'+id);assert.equal(read.created_at,wire);assert.equal(read.updated_at,wire);
-    assert.ok(result.data.some(x=>x.id===id&&x.updated_at===wire));
+    assert.ok(result.data.some(x=>x.id===id&&(x.attributes??x).updated_at===wire));
    }
    await sdk.update(host.id,collection,{id},{created_at:'2026-07-15T23:30:00Z',updated_at:'2026-07-15T23:30:00Z'});
    assert.ok((await searchDate(path,prefix+".created_at::date='2026-07-16'::date")).data.some(x=>x.id===id));

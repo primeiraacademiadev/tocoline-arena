@@ -31,19 +31,34 @@ async function json(base,path,opts={},expected=200){
  return response.json();
 }
 const status=()=>json(management,'/persistence/status');
+// Waits are bounded by a deadline, not a number of attempts: a slow engine start (a loaded host) is
+// waited for, a terminal wrong state fails at once. ARENA_ACCEPTANCE_WAIT_MS: 1000–600000, default 120000.
+const waitMs=(()=>{
+ const raw=process.env.ARENA_ACCEPTANCE_WAIT_MS??'120000';
+ const value=Number(raw);
+ if(!/^\d+$/.test(raw)||value<1000||value>600000)throw Error('ARENA_ACCEPTANCE_WAIT_MS must be an integer between 1000 and 600000');
+ return value;
+})();
+class Unrecoverable extends Error{}
 async function eventually(fn,label){
+ const deadline=Date.now()+waitMs;
  let last;
- for(let i=0;i<60;i++){
-  try{const result=await fn();if(result)return result}catch(e){last=e}
-  await delay(250);
+ while(true){
+  try{const result=await fn();if(result)return result}catch(e){if(e instanceof Unrecoverable)throw e;last=e}
+  const left=deadline-Date.now();
+  if(left<=0)throw Error('Timed out after '+waitMs+' ms: '+label,{cause:last});
+  await delay(Math.min(250,left));
  }
- throw Error('Timed out: '+label,{cause:last});
 }
+// READY and FAILED are terminal engine states: once reached, the other one will not follow.
 async function ready(expected='READY'){
  await eventually(async()=>{
   const response=await call(management,'/ready');
   const body=await response.json();
-  if(body.status!==expected)return false;
+  if(body.status!==expected){
+   if(['READY','FAILED'].includes(body.status))throw new Unrecoverable('Expected '+expected+', engine is '+body.status);
+   return false;
+  }
   assert.equal(response.status,expected==='READY'?200:503);
   assert.equal(body.openForRequests,expected==='READY');return true;
  },expected);

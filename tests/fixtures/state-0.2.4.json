@@ -1,0 +1,274 @@
+{
+ "_comment": "Synthetic persisted state as Arena 0.2.3/0.2.4 write it (same row shapes as createInvoice/createReceipt store): an open FT, a partially paid FT, a fully paid FT, an FR, two RCs and a draft. Synthetic data only.",
+ "accounts": [
+  {
+   "id": "a",
+   "client_id": "a"
+  }
+ ],
+ "countries": [
+  {
+   "id": "pt"
+  }
+ ],
+ "customers": [
+  {
+   "id": "c1",
+   "account": "a",
+   "attributes": {
+    "tax_registration_number": "599000001",
+    "business_name": "Synthetic"
+   }
+  }
+ ],
+ "addresses": [],
+ "products": [],
+ "services": [],
+ "invoices": [
+  {
+   "document_type": "FT",
+   "date": "2026-12-01",
+   "customer_id": "c1",
+   "currency_iso_code": "EUR",
+   "payment_mechanism": "MO",
+   "lines": [
+    {
+     "item_type": "Service",
+     "item_code": "S1",
+     "description": "Synthetic",
+     "quantity": 1,
+     "unit_price": 180,
+     "tax_code": "ISE",
+     "id": "l-open",
+     "document_id": "ft-open",
+     "net_amount": 180,
+     "tax_amount": 0,
+     "tax_percentage": 0
+    }
+   ],
+   "id": "ft-open",
+   "account": "a",
+   "customer_tax_registration_number": "599000001",
+   "customer_business_name": "Synthetic",
+   "status": 1,
+   "document_no": "FT SYN/1",
+   "created_at": "2026-12-01T10:00:00.000Z",
+   "updated_at": "2026-12-01T10:00:00.000Z",
+   "net_total": 180,
+   "tax_payable": 0,
+   "gross_total": 180,
+   "pending_total": 180,
+   "remaining_cents": 18000
+  },
+  {
+   "document_type": "FT",
+   "date": "2026-12-02",
+   "customer_id": "c1",
+   "currency_iso_code": "EUR",
+   "lines": [
+    {
+     "item_type": "Service",
+     "item_code": "S1",
+     "description": "Synthetic",
+     "quantity": 1,
+     "unit_price": 100,
+     "tax_code": "ISE",
+     "id": "l-part",
+     "document_id": "ft-part",
+     "net_amount": 100,
+     "tax_amount": 0,
+     "tax_percentage": 0
+    }
+   ],
+   "id": "ft-part",
+   "account": "a",
+   "customer_tax_registration_number": "599000001",
+   "customer_business_name": "Synthetic",
+   "status": 1,
+   "document_no": "FT SYN/2",
+   "created_at": "2026-12-02T10:00:00.000Z",
+   "updated_at": "2026-12-03T10:00:00.000Z",
+   "net_total": 100,
+   "tax_payable": 0,
+   "gross_total": 100,
+   "pending_total": 60,
+   "remaining_cents": 6000
+  },
+  {
+   "document_type": "FT",
+   "date": "2026-12-02",
+   "customer_id": "c1",
+   "currency_iso_code": "EUR",
+   "lines": [
+    {
+     "item_type": "Service",
+     "item_code": "S1",
+     "description": "Synthetic",
+     "quantity": 1,
+     "unit_price": 50,
+     "tax_code": "ISE",
+     "id": "l-paid",
+     "document_id": "ft-paid",
+     "net_amount": 50,
+     "tax_amount": 0,
+     "tax_percentage": 0
+    }
+   ],
+   "id": "ft-paid",
+   "account": "a",
+   "customer_tax_registration_number": "599000001",
+   "customer_business_name": "Synthetic",
+   "status": 1,
+   "document_no": "FT SYN/3",
+   "created_at": "2026-12-02T11:00:00.000Z",
+   "updated_at": "2026-12-03T10:00:00.000Z",
+   "net_total": 50,
+   "tax_payable": 0,
+   "gross_total": 50,
+   "pending_total": 0,
+   "remaining_cents": 0
+  },
+  {
+   "document_type": "FR",
+   "date": "2026-12-04",
+   "customer_id": "c1",
+   "currency_iso_code": "EUR",
+   "payment_mechanism": "TR",
+   "lines": [
+    {
+     "item_type": "Service",
+     "item_code": "S1",
+     "description": "Synthetic",
+     "quantity": 1,
+     "unit_price": 125,
+     "tax_code": "ISE",
+     "id": "l-fr",
+     "document_id": "fr-1",
+     "net_amount": 125,
+     "tax_amount": 0,
+     "tax_percentage": 0
+    }
+   ],
+   "id": "fr-1",
+   "account": "a",
+   "customer_tax_registration_number": "599000001",
+   "customer_business_name": "Synthetic",
+   "status": 1,
+   "document_no": "FR SYN/1",
+   "created_at": "2026-12-04T10:00:00.000Z",
+   "updated_at": "2026-12-04T10:00:00.000Z",
+   "net_total": 125,
+   "tax_payable": 0,
+   "gross_total": 125,
+   "pending_total": 0,
+   "remaining_cents": 0
+  },
+  {
+   "document_type": "FT",
+   "date": "2026-12-05",
+   "customer_id": "c1",
+   "finalize": 0,
+   "lines": [
+    {
+     "item_type": "Service",
+     "item_code": "S1",
+     "description": "Synthetic",
+     "quantity": 1,
+     "unit_price": 10,
+     "tax_code": "ISE",
+     "id": "l-draft",
+     "document_id": "ft-draft",
+     "net_amount": 10,
+     "tax_amount": 0,
+     "tax_percentage": 0
+    }
+   ],
+   "id": "ft-draft",
+   "account": "a",
+   "customer_tax_registration_number": "599000001",
+   "customer_business_name": "Synthetic",
+   "status": 0,
+   "document_no": null,
+   "created_at": "2026-12-05T10:00:00.000Z",
+   "updated_at": "2026-12-05T10:00:00.000Z",
+   "net_total": 10,
+   "tax_payable": 0,
+   "gross_total": 10,
+   "pending_total": 10,
+   "remaining_cents": 1000
+  }
+ ],
+ "receipts": [
+  {
+   "date": "2026-12-03",
+   "customer_id": "c1",
+   "payment_mechanism": "MO",
+   "lines": [
+    {
+     "receivable_type": "Document",
+     "receivable_id": "ft-part",
+     "received_value": 40
+    }
+   ],
+   "id": "rc-1",
+   "account": "a",
+   "document_no": "RC SYN/1",
+   "status": 1,
+   "created_at": "2026-12-03T10:00:00.000Z",
+   "updated_at": "2026-12-03T10:00:00.000Z",
+   "gross_total": 40,
+   "net_total": 40,
+   "deleted": false,
+   "currency_iso_code": "EUR"
+  },
+  {
+   "date": "2026-12-03",
+   "customer_id": "c1",
+   "payment_mechanism": "TR",
+   "lines": [
+    {
+     "receivable_type": "Document",
+     "receivable_id": "ft-paid",
+     "received_value": 50
+    }
+   ],
+   "id": "rc-2",
+   "account": "a",
+   "document_no": "RC SYN/2",
+   "status": 1,
+   "created_at": "2026-12-03T10:00:01.000Z",
+   "updated_at": "2026-12-03T10:00:01.000Z",
+   "gross_total": 50,
+   "net_total": 50,
+   "deleted": false,
+   "currency_iso_code": "EUR"
+  }
+ ],
+ "sequences": [
+  {
+   "account": "a",
+   "document_type": "FT",
+   "series": "SYN",
+   "last_number": 3
+  },
+  {
+   "account": "a",
+   "document_type": "FR",
+   "series": "SYN",
+   "last_number": 1
+  },
+  {
+   "account": "a",
+   "document_type": "RC",
+   "series": "SYN",
+   "last_number": 2
+  }
+ ],
+ "sessions": [
+  {
+   "account": "a",
+   "access_token": "a",
+   "expires_at": 4102444800000
+  }
+ ]
+}

@@ -37,7 +37,10 @@ test('Production V3/V4: receipt listing, number search and JSON:API collections'
   const refused=await req(receipts+'?'+new URLSearchParams({'filter[customer_id]':c,'page[number]':'1','page[size]':'100'}));
   assert.equal(refused.status,400);assert.equal((await refused.json()).errors[0].code,'JA011');
   const listed=await ok(receipts+'?'+new URLSearchParams({filter:`"receipts.customer_id='${c}'"`,'page[number]':'1','page[size]':'100'}));
-  assert.deepEqual(listed.data.map(x=>x.id),[rc.id]);assert.equal(listed.data[0].lines,undefined);assert.equal(listed.data[0].status,undefined);
+  assert.deepEqual(listed.data.map(x=>x.id),[rc.id]);
+  // 0.2.5: JSON:API resources (customer as relationship), no links/meta; no lines, status or currency.
+  assert.deepEqual(Object.keys(listed),['data']);assert.equal(listed.data[0].type,'commercial_sales_receipts');assert.equal(listed.data[0].relationships.customer.data.id,c);
+  for(const k of ['lines','status','currency_iso_code','customer_id'])assert.equal(listed.data[0].attributes[k],undefined,k);assert.equal(listed.data[0].attributes.standalone,true);
   assert.equal((await ok(receipts+'?'+new URLSearchParams({'filter[document_no]':rc.document_no}))).data.length,1);
   assert.equal((await ok(receipts+'?'+new URLSearchParams({filter:"\"receipts.date>'2026-11-09'::date AND receipts.date<'2026-11-11'::date\""}))).data.length,1);
   assert.equal((await req(receipts+'?'+new URLSearchParams({filter:"receipts.date>'2026-11-09'::date"}))).status,400);
@@ -49,7 +52,8 @@ test('Production V3/V4: receipt listing, number search and JSON:API collections'
   //    empty answer is not reproduced. The JSON:API collection stays the consumer's number search.
   assert.deepEqual((await ok(v1Documents+'?'+new URLSearchParams({'filter[document_no]':ft.document_no}))).data.map(x=>x.id),[ft.id]);
   const byNumber=await ok(documents+'?'+new URLSearchParams({'filter[document_no]':ft.document_no}));
-  assert.deepEqual(byNumber.data.map(x=>x.id),[ft.id]);assert.equal(byNumber.data[0].lines,undefined);
+  assert.deepEqual(byNumber.data.map(x=>x.id),[ft.id]);assert.equal(byNumber.data[0].attributes.lines,undefined);
+  assert.deepEqual(byNumber.data[0].attributes.receipts_ids,[rc.id]);assert.equal(byNumber.data[0].attributes.status,1);assert.equal(byNumber.data[0].attributes.pending_total,73);
   assert.equal((await ok(documents+'?'+new URLSearchParams({'filter[customer_tax_registration_number]':'000000002'}))).data.length,1);
   assert.deepEqual((await ok(v1Documents+'/'+ft.id)).document_no,ft.document_no);
  }finally{await sdk.removeHost(host.id)}

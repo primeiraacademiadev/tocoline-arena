@@ -1,6 +1,6 @@
 {
   "name": "TOConline Arena",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "openapi": "openapi.yaml",
   "database": "database",
   "persistence": {
@@ -25,6 +25,8 @@
     "updateService": "functions/master.mjs",
     "getService": "functions/master.mjs",
     "listCountry": "functions/master.mjs",
+    "listCurrency": "functions/master.mjs",
+    "getCurrency": "functions/master.mjs",
     "listTaxExemption": "functions/master.mjs",
     "getTaxExemption": "functions/master.mjs",
     "createAddress": "functions/master.mjs",
